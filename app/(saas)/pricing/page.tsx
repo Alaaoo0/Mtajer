@@ -1,11 +1,11 @@
-import Link from 'next/link';
 import { Check } from 'lucide-react';
+import PricingButton from './PricingButton';
 
 export default function PricingPage() {
   const plans = [
-    { name: 'الباقة المجانية', price: '0', features: ['متجر واحد', '10 منتجات', 'قالب أساسي'], color: 'bg-gray-100' },
-    { name: 'الباقة الاحترافية', price: '29', features: ['متجر واحد', 'منتجات غير محدودة', 'كل الـ 18 قالب', 'دعم فني'], color: 'bg-blue-600 text-white', popular: true },
-    { name: 'باقة الأعمال', price: '99', features: ['متاجر غير محدودة', 'كل الـ 18 قالب', 'ربط الدومين الخاص', 'أولوية الدعم'], color: 'bg-gray-900 text-white' }
+    { name: 'الباقة المجانية', id: 'FREE', price: '0', features: ['متجر واحد', '10 منتجات', 'قالب أساسي'], color: 'bg-gray-100' },
+    { name: 'الباقة الاحترافية', id: 'PRO', price: '29', features: ['متجر واحد', 'منتجات غير محدودة', 'كل الـ 18 قالب', 'دعم فني'], color: 'bg-blue-600 text-white', popular: true },
+    { name: 'باقة الأعمال', id: 'BUSINESS', price: '99', features: ['متاجر غير محدودة', 'كل الـ 18 قالب', 'ربط الدومين الخاص', 'أولوية الدعم'], color: 'bg-gray-900 text-white' }
   ];
 
   return (
@@ -22,12 +22,10 @@ export default function PricingPage() {
             <div className="text-4xl font-extrabold mb-6">${plan.price}<span className="text-lg font-normal opacity-70">/شهر</span></div>
             <ul className="space-y-4 mb-8">
               {plan.features.map((f, j) => (
-                <li key={j} className="flex items-center gap-3"><Check size={20} className={plan.popular || plan.price === '99' ? 'text-green-400' : 'text-blue-600'} /> {f}</li>
+                <li key={j} className="flex items-center gap-3"><Check size={20} className={plan.popular || plan.id === 'BUSINESS' ? 'text-green-400' : 'text-blue-600'} /> {f}</li>
               ))}
             </ul>
-            <Link href="/register" className={`block w-full py-3 rounded-xl text-center font-bold transition ${plan.popular || plan.price === '99' ? 'bg-white text-gray-900 hover:bg-gray-100' : 'bg-blue-600 text-white hover:bg-blue-700'}`}>
-              اختر الباقة
-            </Link>
+            <PricingButton plan={plan.id} isPopular={!!plan.popular} />
           </div>
         ))}
       </div>

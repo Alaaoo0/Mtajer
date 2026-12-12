@@ -1,6 +1,12 @@
+import { db } from '@/lib/db';
+import { notFound } from 'next/navigation';
 import CartPageClient from './CartPageClient';
 
 export default async function CartPage({ params }: { params: Promise<{ storeSlug: string }> }) {
   const { storeSlug } = await params;
-  return <CartPageClient storeSlug={storeSlug} />;
+  const store = await db.store.findUnique({ where: { slug: storeSlug } });
+  
+  if (!store) notFound();
+
+  return <CartPageClient storeSlug={storeSlug} primaryColor={store.primaryColor || '#2563eb'} />;
 }

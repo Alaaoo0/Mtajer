@@ -8,18 +8,11 @@ export async function POST(req: Request) {
   try {
     const { email, password } = await req.json();
 
-    // فحص إذا كان الاتصال بقاعدة البيانات شغال
-    await db.$connect();
-
     const user = await db.user.findUnique({ where: { email } });
-    if (!user) {
-      return NextResponse.json({ error: 'الإيميل غير مسجل، روح سجل حساب جديد' }, { status: 401 });
-    }
+    if (!user) return NextResponse.json({ error: 'بيانات الدخول غير صحيحة' }, { status: 401 });
 
     const validPassword = await bcrypt.compare(password, user.password);
-    if (!validPassword) {
-      return NextResponse.json({ error: 'الباسورد غلط' }, { status: 401 });
-    }
+    if (!validPassword) return NextResponse.json({ error: 'بيانات الدخول غير صحيحة' }, { status: 401 });
 
     const token = await encrypt({ id: user.id, role: user.role, name: user.name });
 
@@ -32,9 +25,7 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ message: 'تم تسجيل الدخول', role: user.role });
-  } catch (error: any) {
-    console.error("🔥 Login Error:", error); // هاد اللي رح يطلع بالطرفية
-    // هون رح نبعت الإيرور الحقيقي للمتصفح عشان نعرف شو القصة
-    return NextResponse.json({ error: `خطأ في السيرفر: ${error.message || 'تأكد من الداتا بيز'}` }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ error: 'حدث خطأ في السيرفر' }, { status: 500 });
   }
 }

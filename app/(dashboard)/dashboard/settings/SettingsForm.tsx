@@ -14,11 +14,17 @@ export default function SettingsForm({ store }: { store: any }) {
   const [logoBase64, setLogoBase64] = useState(store.logo || '');
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const router = useRouter();
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (file.size > 1 * 1024 * 1024) {
+        setError('حجم الشعار كبير جداً! يرجى اختيار صورة أقل من 1 ميجابايت.');
+        return;
+      }
+      setError('');
       const reader = new FileReader();
       reader.onloadend = () => setLogoBase64(reader.result as string);
       reader.readAsDataURL(file);
@@ -28,6 +34,7 @@ export default function SettingsForm({ store }: { store: any }) {
   const handleSave = async (e: any) => {
     e.preventDefault();
     setLoading(true);
+    setError('');
     try {
       const res = await fetch('/api/store/settings', {
         method: 'PUT',
@@ -38,9 +45,12 @@ export default function SettingsForm({ store }: { store: any }) {
         setSaved(true);
         setTimeout(() => setSaved(false), 3000);
         router.refresh();
+      } else {
+        const data = await res.json();
+        throw new Error(data.error);
       }
-    } catch (e) {
-      alert('حدث خطأ');
+    } catch (err: any) {
+      setError(err.message || 'حدث خطأ أثناء الحفظ');
     } finally {
       setLoading(false);
     }
@@ -54,6 +64,8 @@ export default function SettingsForm({ store }: { store: any }) {
       </div>
       
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 max-w-2xl">
+        {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-6 font-bold">{error}</div>}
+        
         <form onSubmit={handleSave} className="space-y-6">
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-2">اسم المتجر</label>
@@ -65,9 +77,9 @@ export default function SettingsForm({ store }: { store: any }) {
           </div>
           
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">شعار المتجر (Logo)</label>
+            <label className="block text-sm font-bold text-gray-700 mb-2">شعار المتجر (Logo - أقل من 1MB)</label>
             <input type="file" accept="image/*" onChange={handleLogoUpload} className="w-full p-2 border border-gray-200 rounded-lg text-sm bg-gray-50" />
-            {logoBase64 && <img src={logoBase64} className="mt-2 h-16 object-contain" alt="Logo Preview" />}
+            {logoBase64 && <img src={logoBase64} className="mt-2 h-16 w-auto object-contain border rounded p-1 bg-white" alt="Logo Preview" />}
           </div>
 
           <div className="flex items-center gap-4">
@@ -75,7 +87,7 @@ export default function SettingsForm({ store }: { store: any }) {
               <label className="block text-sm font-bold text-gray-700 mb-2">اللون الأساسي للمتجر</label>
               <input type="color" value={formData.primaryColor} onChange={e => setFormData({...formData, primaryColor: e.target.value})} className="w-24 p-1 h-12 border border-gray-200 rounded-lg cursor-pointer" />
             </div>
-            <div className="w-12 h-12 rounded-lg border border-gray-200" style={{ backgroundColor: formData.primaryColor }}></div>
+            <div className="w-12 h-12 rounded-lg border border-gray-200 shadow-sm" style={{ backgroundColor: formData.primaryColor }}></div>
           </div>
 
           <div>
@@ -88,7 +100,8 @@ export default function SettingsForm({ store }: { store: any }) {
               <option value="sufra">سفرة (Sufra)</option>
             </select>
           </div>
-          <button type="submit" disabled={loading} className="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700 flex items-center gap-2 transition disabled:opacity-50">
+          
+          <button type="submit" disabled={loading} className="bg-blue-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-700 flex items-center gap-2 transition disabled:opacity-50">
             <Save size={20} /> {loading ? 'جاري الحفظ...' : 'حفظ التغييرات'}
           </button>
           {saved && <p className="text-green-600 font-bold text-sm mt-2">تم حفظ الإعدادات بنجاح!</p>}
