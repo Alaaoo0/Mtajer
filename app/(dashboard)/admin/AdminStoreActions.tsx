@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Power, PowerOff } from 'lucide-react';
 
 export default function AdminStoreActions({ store }: { store: any }) {
   const [loading, setLoading] = useState(false);
@@ -23,7 +24,7 @@ export default function AdminStoreActions({ store }: { store: any }) {
         value={store.plan} 
         onChange={(e) => handleUpdate(e.target.value, store.isActive)}
         disabled={loading}
-        className="bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2"
+        className="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2 font-bold"
       >
         <option value="FREE">مجاني (FREE)</option>
         <option value="PRO">احترافي (PRO)</option>
@@ -33,9 +34,9 @@ export default function AdminStoreActions({ store }: { store: any }) {
       <button 
         onClick={() => handleUpdate(store.plan, !store.isActive)}
         disabled={loading}
-        className={`px-3 py-1 rounded text-sm font-bold ${store.isActive ? 'bg-red-100 text-red-600 hover:bg-red-200' : 'bg-green-100 text-green-600 hover:bg-green-200'}`}
+        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition ${store.isActive ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-green-500 text-white hover:bg-green-600 shadow-md shadow-green-200'}`}
       >
-        {store.isActive ? 'تجميد المتجر' : 'تفعيل المتجر'}
+        {store.isActive ? <><PowerOff size={16}/> تجميد</> : <><Power size={16}/> تفعيل</>}
       </button>
     </div>
   );

@@ -24,15 +24,18 @@ export async function POST(req: Request) {
         email,
         password: hashedPassword,
         store: {
-          create: { name: storeName, slug: slug }
+          create: {
+            name: storeName,
+            slug: slug,
+            isActive: false, // المتجر مقفل لحد ما يدفع
+            plan: 'FREE'
+          }
         }
       }
     });
 
     return NextResponse.json({ message: 'تم إنشاء الحساب بنجاح' }, { status: 201 });
   } catch (error: any) {
-    console.error("🔥 Register Error:", error); 
-    // هون رح نبعت الإيرور الحقيقي للنص
-    return new NextResponse(error.message || "Unknown Error", { status: 500 });
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }

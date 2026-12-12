@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Package, ShoppingCart, Settings, ExternalLink, BarChart2, Tag, DollarSign, Clock } from 'lucide-react';
+import { Package, ShoppingCart, Settings, ExternalLink, BarChart2, Tag, DollarSign, Clock, Lock, ArrowRight } from 'lucide-react';
 import { cookies } from 'next/headers';
 import { decrypt } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -22,7 +22,30 @@ export default async function MerchantDashboard() {
 
   if (!store) return <div className="p-10 text-center text-red-500">المتجر غير موجود</div>;
 
-  // حساب الإحصائيات
+  // إذا المتجر مجمد، نعرض شاشة الاشتراك
+  if (!store.isActive) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center font-sans p-4" dir="rtl">
+        <div className="bg-white p-10 rounded-3xl shadow-xl max-w-lg w-full text-center border-t-4 border-red-500">
+          <div className="w-24 h-24 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Lock size={48} />
+          </div>
+          <h1 className="text-3xl font-extrabold text-gray-900 mb-4">متجرك مجمد حالياً!</h1>
+          <p className="text-gray-500 mb-8 leading-relaxed">عذراً يا شريكنا العزيز، متجرك غير نشط حالياً. يرجى اختيار إحدى الباقات والاشتراك بها لتفعيل متجرك والبدء بعرض منتجاتك للزبائن.</p>
+          
+          <div className="flex flex-col gap-3">
+            <Link href="/pricing" className="bg-blue-600 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-blue-700 transition flex items-center justify-center gap-2 shadow-lg">
+              <DollarSign size={20} /> عرض باقات الاشتراك
+            </Link>
+            <form action="/api/auth/logout" method="POST">
+              <LogoutButton />
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const totalOrdersCount = await db.order.count({ where: { storeId: store.id } });
   const totalRevenueData = await db.order.aggregate({
     where: { storeId: store.id },
@@ -60,7 +83,6 @@ export default async function MerchantDashboard() {
       <main className="flex-1 p-10">
         <h2 className="text-3xl font-bold text-gray-800 mb-8">نظرة عامة</h2>
         
-        {/* بطاقات الإحصائيات */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
           <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">
             <div className="bg-green-100 text-green-600 p-4 rounded-xl"><DollarSign size={28} /></div>
@@ -86,7 +108,6 @@ export default async function MerchantDashboard() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* أحدث المنتجات */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xl font-bold text-gray-800">أحدث المنتجات</h3>
@@ -109,7 +130,6 @@ export default async function MerchantDashboard() {
             )}
           </div>
 
-          {/* أحدث الطلبات */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xl font-bold text-gray-800">أحدث الطلبات</h3>
