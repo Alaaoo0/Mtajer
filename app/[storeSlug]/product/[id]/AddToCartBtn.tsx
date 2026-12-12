@@ -3,6 +3,7 @@ import { useCart } from '@/components/shared/CartContext';
 import { ShoppingCart, Minus, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 
 export default function AddToCartBtn({ product }: { product: any }) {
   const { addToCart } = useCart();
@@ -15,6 +16,10 @@ export default function AddToCartBtn({ product }: { product: any }) {
     for (let i = 0; i < quantity; i++) {
       addToCart(product);
     }
+    toast.success('تمت الإضافة إلى السلة بنجاح!', {
+      icon: '🛒',
+      style: { borderRadius: '10px', background: '#333', color: '#fff' },
+    });
     router.push(`/${product.store.slug}/cart`);
   };
 
