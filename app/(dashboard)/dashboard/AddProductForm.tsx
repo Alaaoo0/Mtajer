@@ -1,11 +1,11 @@
-import toast from 'react-hot-toast';
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 
 export default function AddProductForm({ currentCount, limit, plan }: { currentCount: number, limit: number, plan: string }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [formData, setFormData] = useState({ name: '', price: '', description: '', category: 'عام' });
+  const [formData, setFormData] = useState({ name: '', price: '', description: '', category: '' }); // خليتها فاضية عشان تجبره يكتب
   const [imageBase64, setImageBase64] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -49,6 +49,14 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
     e.preventDefault();
     setLoading(true);
     setError('');
+    
+    // تأكد إنه التاجر كتب قسم
+    if(!formData.category.trim()) {
+       setError('الرجاء إدخال القسم (مثلاً: إلكترونيات، عطور...)');
+       setLoading(false);
+       return;
+    }
+
     try {
       const res = await fetch('/api/products', {
         method: 'POST',
@@ -58,12 +66,14 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'حدث خطأ');
       
+      toast.success('تمت إضافة المنتج بنجاح!');
       setIsOpen(false);
-      setFormData({ name: '', price: '', description: '', category: 'عام' });
+      setFormData({ name: '', price: '', description: '', category: '' });
       setImageBase64('');
       router.refresh();
     } catch (err: any) {
       setError(err.message);
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -83,8 +93,8 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
         <input type="number" placeholder="السعر (بالليرة)" required className="w-full p-3 border border-gray-200 rounded-lg mb-3 outline-none focus:border-blue-500" onChange={e => setFormData({...formData, price: e.target.value})} />
         
         <div className="mb-3">
-          <label className="block text-sm font-bold text-gray-700 mb-1">القسم (Category)</label>
-          <input type="text" placeholder="مثال: إلكترونيات" value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
+          <label className="block text-sm font-bold text-gray-700 mb-1">القسم (Category) *إجباري</label>
+          <input type="text" placeholder="مثال: إلكترونيات، عطور، أزياء..." required value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
         </div>
 
         <div className="mb-4">
