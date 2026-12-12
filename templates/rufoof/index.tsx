@@ -1,11 +1,9 @@
-import { Navbar } from '@/components/shared/Navbar';
 import { Footer } from '@/components/shared/Footer';
 import { ProductCard } from '@/components/shared/ProductCard';
 
 export default function RufoofTemplate({ storeData, storeSlug }: { storeData: any, storeSlug: string }) {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
-      <Navbar storeName={storeData.name} storeSlug={storeSlug} logo={storeData.logo} primaryColor={storeData.primaryColor} />
       <main className="flex-grow">
         <div className="bg-gray-800 text-white py-24 px-4 text-center" dir="rtl">
           <h1 className="text-5xl font-extrabold mb-4">{storeData.name}</h1>

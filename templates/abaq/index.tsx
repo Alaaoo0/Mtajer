@@ -1,4 +1,3 @@
-import { Navbar } from '@/components/shared/Navbar';
 import { Footer } from '@/components/shared/Footer';
 import { ProductCard } from '@/components/shared/ProductCard';
 
@@ -6,7 +5,6 @@ export default function AbaqTemplate({ storeData, storeSlug }: { storeData: any,
   const color = storeData.primaryColor || '#d4af37'; // ذهبي افتراضي
   return (
     <div className="min-h-screen bg-[#121212] text-white flex flex-col font-serif">
-      <Navbar storeName={storeData.name} storeSlug={storeSlug} logo={storeData.logo} primaryColor={color} />
       
       <main className="flex-grow">
         {/* Hero Section */}

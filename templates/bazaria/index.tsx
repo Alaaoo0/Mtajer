@@ -1,4 +1,3 @@
-import { Navbar } from '@/components/shared/Navbar';
 import { Footer } from '@/components/shared/Footer';
 import { ProductCard } from '@/components/shared/ProductCard';
 import { Sparkles } from 'lucide-react';
@@ -7,7 +6,6 @@ export default function BazariaTemplate({ storeData, storeSlug }: { storeData: a
   const color = storeData.primaryColor || '#e11d48';
   return (
     <div className="min-h-screen bg-[#fff1f2] flex flex-col font-serif">
-      <Navbar storeName={storeData.name} storeSlug={storeSlug} logo={storeData.logo} primaryColor={color} />
       <main className="flex-grow">
         {/* Hero Section */}
         <div className="relative overflow-hidden pt-20 pb-32" dir="rtl">

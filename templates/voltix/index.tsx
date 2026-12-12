@@ -1,4 +1,3 @@
-import { Navbar } from '@/components/shared/Navbar';
 import { Footer } from '@/components/shared/Footer';
 import { ProductCard } from '@/components/shared/ProductCard';
 import { Zap, Cpu, MonitorSmartphone } from 'lucide-react';
@@ -7,7 +6,6 @@ export default function VoltixTemplate({ storeData, storeSlug }: { storeData: an
   const color = storeData.primaryColor || '#06b6d4';
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-gray-300 flex flex-col font-sans">
-      <Navbar storeName={storeData.name} storeSlug={storeSlug} logo={storeData.logo} primaryColor={color} />
       <main className="flex-grow">
         {/* Hero Section */}
         <div className="relative py-32 px-4 overflow-hidden border-b border-gray-800" dir="rtl">

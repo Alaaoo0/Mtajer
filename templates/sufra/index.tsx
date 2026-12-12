@@ -1,4 +1,3 @@
-import { Navbar } from '@/components/shared/Navbar';
 import { Footer } from '@/components/shared/Footer';
 import { ProductCard } from '@/components/shared/ProductCard';
 import { Utensils, Clock, MapPin } from 'lucide-react';
@@ -7,7 +6,6 @@ export default function SufraTemplate({ storeData, storeSlug }: { storeData: any
   const color = storeData.primaryColor || '#ea580c';
   return (
     <div className="min-h-screen bg-[#fff7ed] text-gray-900 flex flex-col font-sans">
-      <Navbar storeName={storeData.name} storeSlug={storeSlug} logo={storeData.logo} primaryColor={color} />
       <main className="flex-grow">
         {/* Hero Section */}
         <div className="relative h-[70vh] flex items-center justify-center overflow-hidden">
