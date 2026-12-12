@@ -2,7 +2,7 @@ import { db } from '@/lib/db';
 import StoreClient from './StoreClient';
 import { notFound } from 'next/navigation';
 
-export const revalidate = 60; 
+export const revalidate = 0; 
 
 export default async function StorePage({ params }: { params: Promise<{ storeSlug: string }> }) {
   const { storeSlug } = await params;

@@ -8,26 +8,27 @@ export default function ClassicTemplate({ storeData, storeSlug }: { storeData: a
   return (
     <div className="min-h-screen flex flex-col font-sans bg-[#f8fafc]">
       <main className="flex-grow">
-        {/* عرض الأقسام الديناميكية */}
         {sections.map((sec: any) => {
           if (sec.type === 'HERO') {
             return (
               <div key={sec.id} className="container mx-auto px-4 py-4">
                 <div className="relative rounded-3xl overflow-hidden h-64 md:h-96 shadow-lg group bg-gray-900">
-                  {/* إذا في صورة نعرضها، إذا ما في نعرض تدرج لوني فخم */}
+                  
+                  {/* الخلفية: إذا في صورة نعرضها، إذا ما في نعرض تدرج لوني فخم */}
                   {sec.image ? (
                     <img src={sec.image} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-80" alt="" />
                   ) : (
-                    <div className="absolute inset-0 opacity-90" style={{ background: `linear-gradient(135deg, ${color} 0%, #111827 100%)` }}></div>
+                    <div className="absolute inset-0 opacity-100" style={{ background: `linear-gradient(135deg, ${color} 0%, #0f172a 100%)` }}></div>
                   )}
                   
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                  
                   <div className="relative z-10 p-8 md:p-16 h-full flex flex-col justify-center text-white" dir="rtl">
                     <span className="bg-white/20 backdrop-blur-md text-white text-xs font-bold px-4 py-1.5 rounded-full w-fit mb-4 border border-white/30">مرحباً بكم</span>
                     <h1 className="text-3xl md:text-5xl font-black mb-3 leading-tight">{sec.title}</h1>
                     <p className="text-lg md:text-xl opacity-90 mb-8 max-w-xl">{sec.subtitle}</p>
                     {sec.buttonText && (
-                      <a href={sec.buttonLink || '#products'} style={{ backgroundColor: color }} className="text-white px-8 py-3.5 rounded-xl font-bold w-fit hover:opacity-90 transition shadow-lg text-lg">
+                      <a href={sec.buttonLink || '#products'} className="bg-white text-gray-900 px-8 py-3.5 rounded-xl font-bold w-fit hover:bg-gray-100 transition shadow-lg text-lg">
                         {sec.buttonText}
                       </a>
                     )}
@@ -68,7 +69,6 @@ export default function ClassicTemplate({ storeData, storeSlug }: { storeData: a
           return null;
         })}
 
-        {/* قسم المنتجات */}
         <div id="products" className="container mx-auto px-4 py-12">
           <div className="flex justify-between items-end mb-8 border-b pb-4" dir="rtl">
             <div>
