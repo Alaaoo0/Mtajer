@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
-import { CreditCard, CheckCircle, XCircle, Mail, DollarSign, Calendar, FileText } from 'lucide-react';
+import { CreditCard, CheckCircle, XCircle, FileText } from 'lucide-react';
 import AdminPaymentActions from './AdminPaymentActions';
+import PaymentHistoryActions from './PaymentHistoryActions';
 
 export default async function AdminPaymentsPage() {
   const requests = await db.paymentRequest.findMany({
@@ -73,6 +74,7 @@ export default async function AdminPaymentsPage() {
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
         <div className="p-6 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
           <h3 className="text-xl font-bold text-gray-800">سجل المدفوعات</h3>
+          <PaymentHistoryActions />
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-right">

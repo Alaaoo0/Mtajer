@@ -1,5 +1,5 @@
 import { db } from '@/lib/db';
-import { Users, Mail, Store, ShieldCheck, User, Phone, CheckCircle, XCircle } from 'lucide-react';
+import { Users, Mail, ShieldCheck, User, CheckCircle, XCircle, Store } from 'lucide-react';
 import DeleteUserBtn from './DeleteUserBtn';
 
 export default async function AdminUsersPage() {
@@ -14,7 +14,7 @@ export default async function AdminUsersPage() {
         <div className="bg-purple-100 text-purple-600 p-3 rounded-xl"><Users size={28} /></div>
         <div>
           <h1 className="text-3xl font-extrabold text-gray-900">إدارة التجار والمستخدمين</h1>
-          <p className="text-gray-500 mt-1">عرض جميع الحسابات المسجلة، أرقام الهواتف، وحالة التفعيل.</p>
+          <p className="text-gray-500 mt-1">عرض جميع الحسابات، أرقام الهواتف، وحالة التفعيل.</p>
         </div>
       </div>
 
@@ -31,8 +31,8 @@ export default async function AdminUsersPage() {
                 <th className="py-4 px-6 font-bold">الاسم</th>
                 <th className="py-4 px-6 font-bold">رقم الهاتف</th>
                 <th className="py-4 px-6 font-bold">البريد الإلكتروني</th>
-                <th className="py-4 px-6 font-bold">الحالة</th>
-                <th className="py-4 px-6 font-bold">المتجر</th>
+                <th className="py-4 px-6 font-bold">تفعيل الحساب (OTP)</th>
+                <th className="py-4 px-6 font-bold">حالة المتجر</th>
                 <th className="py-4 px-6 font-bold">الإجراء</th>
               </tr>
             </thead>
@@ -50,8 +50,14 @@ export default async function AdminUsersPage() {
                       {user.isVerified ? <><CheckCircle size={14}/> مفعل</> : <><XCircle size={14}/> غير مفعل</>}
                     </span>
                   </td>
-                  <td className="py-4 px-6 text-gray-700 font-bold">
-                    {user.store ? user.store.name : <span className="text-gray-400 font-normal">لا يوجد</span>}
+                  <td className="py-4 px-6">
+                    {user.store ? (
+                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${user.store.isActive ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'}`}>
+                        <Store size={14}/> {user.store.name} ({user.store.isActive ? 'نشط' : 'مغلق'})
+                      </span>
+                    ) : (
+                      <span className="text-gray-400 text-xs">لا يوجد متجر</span>
+                    )}
                   </td>
                   <td className="py-4 px-6">
                     {user.role !== 'ADMIN' && <DeleteUserBtn userId={user.id} name={user.name} />}
