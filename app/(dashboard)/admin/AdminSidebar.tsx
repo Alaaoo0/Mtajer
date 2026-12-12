@@ -15,8 +15,11 @@ export default function AdminSidebar() {
   ];
 
   return (
-    <aside className="w-64 bg-gray-900 text-white min-h-screen p-6 flex flex-col gap-2">
-      <h1 className="text-2xl font-extrabold mb-8 text-blue-400">Mtajer | الإدارة</h1>
+    <aside className="w-64 bg-slate-900 text-white min-h-screen p-6 flex flex-col gap-2 shadow-2xl z-20">
+      <div className="flex items-center gap-3 mb-10 px-2">
+        <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-500/50">M</div>
+        <h1 className="text-xl font-black tracking-wider">Mtajer | الإدارة</h1>
+      </div>
       
       {links.map((link) => {
         const isActive = pathname === link.href;
@@ -24,10 +27,10 @@ export default function AdminSidebar() {
           <Link 
             key={link.href}
             href={link.href} 
-            className={`flex items-center gap-3 p-3 rounded-lg font-bold transition ${
+            className={`flex items-center gap-3 p-3.5 rounded-xl font-bold transition-all duration-300 ${
               isActive 
-                ? 'bg-gray-800 text-white border-r-4 border-blue-500' 
-                : 'text-gray-400 hover:bg-gray-800 hover:text-white'
+                ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-900/50 scale-[1.02]' 
+                : 'text-slate-400 hover:bg-slate-800 hover:text-white'
             }`}
           >
             {link.icon} {link.label}
@@ -35,7 +38,7 @@ export default function AdminSidebar() {
         );
       })}
 
-      <Link href="/" className="flex items-center gap-3 p-3 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg font-bold transition mt-4 border-t border-gray-700 pt-4">
+      <Link href="/" className="flex items-center gap-3 p-3.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl font-bold transition-all mt-4 border-t border-slate-800 pt-4">
         <ArrowLeftRight size={20} /> العودة للمنصة
       </Link>
       

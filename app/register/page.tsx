@@ -2,15 +2,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ShieldCheck, ArrowRight } from 'lucide-react';
+import { ShieldCheck, ArrowRight, User, Store, Mail, Lock, Phone } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 export default function RegisterPage() {
-  const [step, setStep] = useState(1); 
   const [formData, setFormData] = useState({ name: '', email: '', password: '', storeName: '', phone: '' });
-  const [otpCode, setOtpCode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isVerifiedSuccess, setIsVerifiedSuccess] = useState(false);
   const router = useRouter();
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -27,35 +25,8 @@ export default function RegisterPage() {
       const data = await res.json();
       
       if (res.ok) {
-        setStep(2); 
-      } else {
-        setError(data.error);
-      }
-    } catch (err) {
-      setError('حدث خطأ في الاتصال');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-    
-    try {
-      const res = await fetch('/api/auth/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: formData.email, otpCode })
-      });
-      const data = await res.json();
-      
-      if (res.ok) {
-        setIsVerifiedSuccess(true);
-        setTimeout(() => {
-          router.push('/login');
-        }, 2000);
+        toast.success('تم إنشاء حسابك بنجاح! يمكنك الدخول الآن.');
+        router.push('/login');
       } else {
         setError(data.error);
       }
@@ -67,60 +38,76 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-10 font-sans" dir="rtl">
-      <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-gray-100">
-        
-        {isVerifiedSuccess ? (
-          <div className="text-center py-10">
-            <div className="w-24 h-24 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
-              <ShieldCheck size={48} />
+    <div className="min-h-screen flex font-sans bg-white">
+      {/* النصف الأيمن: الفورم */}
+      <div className="w-full md:w-1/2 flex items-center justify-center p-8">
+        <div className="max-w-md w-full">
+          <Link href="/" className="text-3xl font-extrabold text-blue-600 mb-8 block">متاجر | Mtajer</Link>
+          <h2 className="text-3xl font-extrabold text-gray-900 mb-2">أنشئ متجرك الآن</h2>
+          <p className="text-gray-500 mb-8">دقيقة واحدة تفصلك عن إطلاق متجرك الإلكتروني.</p>
+          
+          {error && <div className="bg-red-50 text-red-600 p-3 rounded-xl mb-6 font-bold text-sm text-center">{error}</div>}
+          
+          <form onSubmit={handleRegister} className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-1">الاسم الكامل</label>
+                <div className="relative">
+                  <User className="absolute right-3 top-3.5 text-gray-400" size={18} />
+                  <input type="text" required className="w-full pr-9 p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="محمد أحمد" onChange={e => setFormData({...formData, name: e.target.value})} />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-1">اسم المتجر</label>
+                <div className="relative">
+                  <Store className="absolute right-3 top-3.5 text-gray-400" size={18} />
+                  <input type="text" required className="w-full pr-9 p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="متجر الأناقة" onChange={e => setFormData({...formData, storeName: e.target.value})} />
+                </div>
+              </div>
             </div>
-            <h2 className="text-3xl font-extrabold text-gray-900 mb-2">تم التفعيل بنجاح!</h2>
-            <p className="text-gray-500 mb-8">جاري تحويلك لصفحة الدخول...</p>
-          </div>
-        ) : step === 1 ? (
-          <>
-            <h2 className="text-3xl font-extrabold text-center text-gray-800 mb-6">أنشئ حسابك</h2>
-            {error && <p className="text-red-500 text-center mb-4 bg-red-50 p-2 rounded text-sm">{error}</p>}
-            
-            <form onSubmit={handleRegister} className="space-y-4">
-              <input type="text" placeholder="الاسم الكامل" required className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" onChange={e => setFormData({...formData, name: e.target.value})} />
-              <input type="text" placeholder="اسم المتجر" required className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" onChange={e => setFormData({...formData, storeName: e.target.value})} />
-              <input type="tel" placeholder="رقم الهاتف (مع رمز الدولة)" required className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 text-left" dir="ltr" onChange={e => setFormData({...formData, phone: e.target.value})} />
-              <input type="email" placeholder="البريد الإلكتروني" required className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" onChange={e => setFormData({...formData, email: e.target.value})} />
-              <input type="password" placeholder="كلمة المرور" required className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" onChange={e => setFormData({...formData, password: e.target.value})} />
-              
-              <button type="submit" disabled={loading} className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition disabled:opacity-50 flex justify-center items-center gap-2">
-                {loading ? 'جاري إنشاء الحساب...' : <><span>إنشاء الحساب</span> <ArrowRight size={20}/></>}
-              </button>
-            </form>
-          </>
-        ) : (
-          <>
-            <div className="w-20 h-20 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
-              <ShieldCheck size={40} />
-            </div>
-            <h2 className="text-2xl font-extrabold text-center text-gray-800 mb-2">تفعيل الحساب</h2>
-            <p className="text-center text-gray-500 mb-6 text-sm">تم إرسال كود التفعيل إلى واتساب رقمك <span className="font-bold text-gray-800">{formData.phone}</span></p>
-            
-            {error && <p className="text-red-500 text-center mb-4 bg-red-50 p-2 rounded text-sm">{error}</p>}
-            
-            <form onSubmit={handleVerify} className="space-y-4">
-              <input 
-                type="text" placeholder="أدخل الكود هنا" required maxLength={6} value={otpCode}
-                onChange={e => setOtpCode(e.target.value)}
-                className="w-full p-4 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-green-500 text-center text-2xl font-bold tracking-widest" 
-              />
-              <button type="submit" disabled={loading} className="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition disabled:opacity-50">
-                {loading ? 'جاري التحقق...' : 'تفعيل الحساب'}
-              </button>
-            </form>
-          </>
-        )}
 
-        {!isVerifiedSuccess && (
-          <p className="text-center text-gray-500 mt-6 text-sm">لديك حساب بالفعل؟ <Link href="/login" className="text-blue-600 font-bold hover:underline">تسجيل الدخول</Link></p>
-        )}
+            <div>
+              <label className="block text-sm font-bold text-gray-700 mb-1">رقم الهاتف (مع رمز الدولة)</label>
+              <div className="relative">
+                <Phone className="absolute right-3 top-3.5 text-gray-400" size={18} />
+                <input type="tel" required dir="ltr" className="w-full pr-9 p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-left text-sm" placeholder="+961 76 123 456" onChange={e => setFormData({...formData, phone: e.target.value})} />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
+              <div className="relative">
+                <Mail className="absolute right-3 top-3.5 text-gray-400" size={18} />
+                <input type="email" required className="w-full pr-9 p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="name@example.com" onChange={e => setFormData({...formData, email: e.target.value})} />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-bold text-gray-700 mb-1">كلمة المرور</label>
+              <div className="relative">
+                <Lock className="absolute right-3 top-3.5 text-gray-400" size={18} />
+                <input type="password" required className="w-full pr-9 p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="••••••••" onChange={e => setFormData({...formData, password: e.target.value})} />
+              </div>
+            </div>
+            
+            <button type="submit" disabled={loading} className="w-full bg-blue-600 text-white py-3.5 rounded-xl font-bold text-lg hover:bg-blue-700 transition shadow-lg shadow-blue-200 disabled:opacity-50 flex items-center justify-center gap-2 mt-4">
+              {loading ? 'جاري إنشاء الحساب...' : <><span>إنشاء الحساب</span> <ArrowRight size={20}/></>}
+            </button>
+          </form>
+          
+          <p className="text-center text-gray-500 mt-6 font-medium">لديك حساب بالفعل؟ <Link href="/login" className="text-blue-600 font-bold hover:underline">تسجيل الدخول</Link></p>
+        </div>
+      </div>
+
+      {/* النصف الأيسر: الصورة */}
+      <div className="hidden md:flex w-1/2 bg-blue-900 relative items-center justify-center overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&q=80" className="absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-overlay" alt="Register" />
+        <div className="absolute inset-0 bg-gradient-to-t from-blue-900/90 to-transparent"></div>
+        <div className="relative z-10 text-center px-10">
+          <ShieldCheck size={80} className="text-blue-400 mx-auto mb-6" />
+          <h1 className="text-4xl font-black text-white mb-6">انضم إلينا اليوم</h1>
+          <p className="text-xl text-blue-200">نوفر لك كل الأدوات التي تحتاجها لإدارة متجرك باحترافية.</p>
+        </div>
       </div>
     </div>
   );
