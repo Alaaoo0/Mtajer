@@ -18,23 +18,35 @@ model User {
 }
 
 model Store {
-  id           String   @id @default(cuid())
-  name         String
-  slug         String   @unique
-  description  String?  @default("أفضل تشكيلة عصرية بأسعار تنافسية")
-  templateId   String   @default("classic")
-  logo         String?  @db.Text
-  primaryColor String?  @default("#2563eb")
-  isActive     Boolean  @default(false) 
-  plan         String   @default("FREE")
-  planExpiresAt DateTime? // تاريخ انتهاء الاشتراك
-  ownerId      String   @unique
-  owner        User     @relation(fields: [ownerId], references: [id])
-  products     Product[]
-  orders       Order[]
-  coupons      Coupon[]
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  description    String?  @default("أفضل تشكيلة عصرية بأسعار تنافسية")
+  templateId     String   @default("classic")
+  logo           String?  @db.Text
+  primaryColor   String?  @default("#2563eb")
+  isActive       Boolean  @default(false) 
+  plan           String   @default("FREE")
+  planExpiresAt  DateTime?
+  paymentDetails String?  @db.Text 
+  ownerId        String   @unique
+  owner          User     @relation(fields: [ownerId], references: [id])
+  products       Product[]
+  orders         Order[]
+  coupons        Coupon[]
   paymentRequests PaymentRequest[]
-  createdAt    DateTime @default(now())
+  sections       Section[]
+  createdAt      DateTime @default(now())
+}
+
+model Section {
+  id        String   @id @default(cuid())
+  title     String
+  subtitle  String?
+  image     String?  @db.Text
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
 }
 
 model Product {
@@ -95,14 +107,13 @@ model Review {
   createdAt DateTime @default(now())
 }
 
-// جدول طلبات الدفع
 model PaymentRequest {
   id            String   @id @default(cuid())
   storeId       String
   store         Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
   plan          String
   amount        Float
-  receipt       String   @db.Text // رقم العملية أو صورة الإيصال
-  status        String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  receipt       String   @db.Text
+  status        String   @default("PENDING")
   createdAt     DateTime @default(now())
 }

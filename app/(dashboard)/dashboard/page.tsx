@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Package, ShoppingCart, Settings, ExternalLink, BarChart2, Tag, DollarSign, Clock, Lock, ArrowRight, LayoutTemplate } from 'lucide-react';
+import { Package, ShoppingCart, Settings, ExternalLink, BarChart2, Tag, DollarSign, Clock, LayoutTemplate, Layers } from 'lucide-react';
 import { cookies } from 'next/headers';
 import { decrypt } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -22,7 +22,6 @@ export default async function MerchantDashboard() {
 
   if (!store) return <div className="p-10 text-center text-red-500">المتجر غير موجود</div>;
 
-  // إذا المتجر مجمد، نعرض شاشة الاشتراك
   if (!store.isActive) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center font-sans p-4" dir="rtl">
@@ -32,14 +31,11 @@ export default async function MerchantDashboard() {
           </div>
           <h1 className="text-3xl font-extrabold text-gray-900 mb-4">متجرك مجمد حالياً!</h1>
           <p className="text-gray-500 mb-8 leading-relaxed">عذراً يا شريكنا العزيز، متجرك غير نشط حالياً. يرجى اختيار إحدى الباقات والاشتراك بها لتفعيل متجرك والبدء بعرض منتجاتك للزبائن.</p>
-          
           <div className="flex flex-col gap-3">
             <Link href="/pricing" className="bg-blue-600 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-blue-700 transition flex items-center justify-center gap-2 shadow-lg">
               <DollarSign size={20} /> عرض باقات الاشتراك
             </Link>
-            <form action="/api/auth/logout" method="POST">
-              <LogoutButton />
-            </form>
+            <LogoutButton />
           </div>
         </div>
       </div>
@@ -63,11 +59,20 @@ export default async function MerchantDashboard() {
         <Link href="/dashboard/orders" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 rounded-lg font-bold">
           <ShoppingCart size={20} /> الطلبات
         </Link>
+        <Link href="/dashboard/sections" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 rounded-lg font-bold">
+          <Layers size={20} /> أقسام الصفحة
+        </Link>
+        <Link href="/dashboard/templates" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 rounded-lg font-bold">
+          <LayoutTemplate size={20} /> تصميم المتجر
+        </Link>
         <Link href="/dashboard/coupons" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 rounded-lg font-bold">
           <Tag size={20} /> الخصومات
         </Link>
         <Link href="/dashboard/analytics" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 rounded-lg font-bold">
           <BarChart2 size={20} /> التحليلات
+        </Link>
+        <Link href="/dashboard/sections" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 rounded-lg font-bold">
+          <Layers size={20} /> أقسام الصفحة
         </Link>
         <Link href="/dashboard/settings" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 rounded-lg font-bold">
           <Settings size={20} /> الإعدادات

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import SuccessModal from '@/components/shared/SuccessModal';
 
-export default function CartPageClient({ storeSlug, primaryColor }: { storeSlug: string, primaryColor: string }) {
+export default function CartPageClient({ storeSlug, primaryColor, paymentDetails }: { storeSlug: string, primaryColor: string, paymentDetails: string }) {
   const { cart, removeFromCart, total, clearCart } = useCart();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -101,13 +101,23 @@ export default function CartPageClient({ storeSlug, primaryColor }: { storeSlug:
                         <span className="text-xs text-gray-500">ادفع نقداً عند وصول الطلب</span>
                       </div>
                     </label>
-                    <label className={`border-2 rounded-xl p-4 cursor-pointer flex items-center gap-3 transition ${paymentMethod === 'BANK_TRANSFER' ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}>
-                      <input type="radio" name="payment" value="BANK_TRANSFER" checked={paymentMethod === 'BANK_TRANSFER'} onChange={() => setPaymentMethod('BANK_TRANSFER')} className="w-4 h-4 text-blue-600" />
-                      <CreditCard className="text-blue-600" size={24} />
-                      <div>
-                        <span className="font-bold block text-gray-800">حوالة بنكية</span>
-                        <span className="text-xs text-gray-500">سيتواصل معك التاجر للتفاصيل</span>
+                    <label className={`border-2 rounded-xl p-4 cursor-pointer flex flex-col gap-3 transition ${paymentMethod === 'BANK_TRANSFER' ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}>
+                      <div className="flex items-center gap-3">
+                        <input type="radio" name="payment" value="BANK_TRANSFER" checked={paymentMethod === 'BANK_TRANSFER'} onChange={() => setPaymentMethod('BANK_TRANSFER')} className="w-4 h-4 text-blue-600" />
+                        <CreditCard className="text-blue-600" size={24} />
+                        <div>
+                          <span className="font-bold block text-gray-800">حوالة بنكية / Whish</span>
+                          <span className="text-xs text-gray-500">حول المبلغ وأرفق الإيصال للتاجر</span>
+                        </div>
                       </div>
+                      {paymentMethod === 'BANK_TRANSFER' && paymentDetails && (
+                        <div className="mt-2 bg-white p-3 rounded-lg border border-blue-100 text-sm font-mono text-gray-700 whitespace-pre-wrap">
+                          {paymentDetails}
+                        </div>
+                      )}
+                      {paymentMethod === 'BANK_TRANSFER' && !paymentDetails && (
+                        <p className="text-xs text-red-500 mt-2">التاجر لم يقم بإضافة بيانات الدفع بعد.</p>
+                      )}
                     </label>
                   </div>
                 </div>
@@ -134,15 +144,4 @@ export default function CartPageClient({ storeSlug, primaryColor }: { storeSlug:
               </div>
             </div>
           )}
-        </div>
-      </div>
-
-      <SuccessModal 
-        isOpen={showSuccess} 
-        onClose={() => setShowSuccess(false)} 
-        storeSlug={storeSlug} 
-        primaryColor={primaryColor} 
-      />
-    </>
-  );
-}
+        
