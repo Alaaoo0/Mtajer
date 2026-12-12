@@ -32,6 +32,8 @@ model Store {
   isOpen         Boolean  @default(true)
   plan           String   @default("FREE")
   planExpiresAt  DateTime?
+  openingHours   String?  @db.Text
+  deliveryInfo   String?  @db.Text
   paymentDetails String?  @db.Text 
   shippingRates  String?  @db.Text 
   ownerId        String   @unique
