@@ -14,8 +14,11 @@ export default function AdminSidebar() {
       <Link href="/admin" className="flex items-center gap-3 p-3 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg font-bold transition">
         <Store size={20} /> إدارة المتاجر
       </Link>
-      <Link href="/admin/payments" className="flex items-center gap-3 p-3 bg-gray-800 text-white rounded-lg font-bold border-r-4 border-blue-500">
-        <CreditCard size={20} className="text-blue-400" /> الاشتراكات والمدفوعات
+      <Link href="/admin/payments" className="flex items-center gap-3 p-3 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg font-bold transition">
+        <CreditCard size={20} /> الاشتراكات والمدفوعات
+      </Link>
+      <Link href="/admin/users" className="flex items-center gap-3 p-3 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg font-bold transition">
+        <Users size={20} /> إدارة التجار
       </Link>
       <Link href="/" className="flex items-center gap-3 p-3 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg font-bold transition mt-4 border-t border-gray-700 pt-4">
         <ArrowLeftRight size={20} /> العودة للمنصة

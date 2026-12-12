@@ -1,0 +1,64 @@
+import { db } from '@/lib/db';
+import { Users, Mail, Store, ShieldCheck, User } from 'lucide-react';
+import DeleteUserBtn from './DeleteUserBtn';
+
+export default async function AdminUsersPage() {
+  const users = await db.user.findMany({
+    include: { store: true },
+    orderBy: { createdAt: 'desc' }
+  });
+
+  return (
+    <div className="p-10 font-sans min-h-screen bg-gray-50" dir="rtl">
+      <div className="flex items-center gap-3 mb-8">
+        <div className="bg-purple-100 text-purple-600 p-3 rounded-xl"><Users size={28} /></div>
+        <div>
+          <h1 className="text-3xl font-extrabold text-gray-900">إدارة التجار والمستخدمين</h1>
+          <p className="text-gray-500 mt-1">عرض جميع الحسابات المسجلة في المنصة والتحكم بها.</p>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="p-6 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+          <h3 className="text-xl font-bold text-gray-800">قائمة الحسابات</h3>
+          <span className="bg-purple-100 text-purple-700 text-sm font-bold px-3 py-1 rounded-full">{users.length} حساب</span>
+        </div>
+        
+        <div className="overflow-x-auto">
+          <table className="w-full text-right">
+            <thead>
+              <tr className="bg-white text-gray-500 text-sm border-b border-gray-200">
+                <th className="py-4 px-6 font-bold">الاسم</th>
+                <th className="py-4 px-6 font-bold">البريد الإلكتروني</th>
+                <th className="py-4 px-6 font-bold">الصلاحية</th>
+                <th className="py-4 px-6 font-bold">المتجر</th>
+                <th className="py-4 px-6 font-bold">الإجراء</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {users.map((user) => (
+                <tr key={user.id} className="hover:bg-gray-50 transition">
+                  <td className="py-4 px-6 font-bold text-gray-900 flex items-center gap-2">
+                    <User size={16} className="text-gray-400"/> {user.name}
+                  </td>
+                  <td className="py-4 px-6 text-gray-500 text-sm flex items-center gap-2"><Mail size={14}/> {user.email}</td>
+                  <td className="py-4 px-6">
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${user.role === 'ADMIN' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}`}>
+                      {user.role === 'ADMIN' ? <><ShieldCheck size={14}/> أدمن</> : <><Store size={14}/> تاجر</>}
+                    </span>
+                  </td>
+                  <td className="py-4 px-6 text-gray-700 font-bold">
+                    {user.store ? user.store.name : <span className="text-gray-400 font-normal">لا يوجد</span>}
+                  </td>
+                  <td className="py-4 px-6">
+                    {user.role !== 'ADMIN' && <DeleteUserBtn userId={user.id} name={user.name} />}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
