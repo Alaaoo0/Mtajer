@@ -5,6 +5,7 @@ import { decrypt } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { redirect } from 'next/navigation';
 import AddProductForm from './AddProductForm';
+import StoreStatusToggle from './StoreStatusToggle';
 import LogoutButton from '@/components/shared/LogoutButton';
 
 export default async function MerchantDashboard() {
@@ -88,7 +89,7 @@ export default async function MerchantDashboard() {
       </aside>
 
       <main className="flex-1 p-10">
-        <h2 className="text-3xl font-bold text-gray-800 mb-8">نظرة عامة</h2>
+        <div className="flex justify-between items-center mb-8"><h2 className="text-3xl font-bold text-gray-800">نظرة عامة</h2><StoreStatusToggle isOpen={store.isOpen} /></div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
           <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-4">

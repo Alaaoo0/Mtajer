@@ -29,6 +29,7 @@ model Store {
   logo           String?  @db.Text
   primaryColor   String?  @default("#2563eb")
   isActive       Boolean  @default(false) 
+  isOpen         Boolean  @default(true)
   plan           String   @default("FREE")
   planExpiresAt  DateTime?
   paymentDetails String?  @db.Text 
