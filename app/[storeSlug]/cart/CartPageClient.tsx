@@ -144,4 +144,15 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
               </div>
             </div>
           )}
-        
+        </div>
+      </div>
+
+      <SuccessModal 
+        isOpen={showSuccess} 
+        onClose={() => setShowSuccess(false)} 
+        storeSlug={storeSlug} 
+        primaryColor={primaryColor} 
+      />
+    </>
+  );
+}
