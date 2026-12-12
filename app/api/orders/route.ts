@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 
 export async function POST(req: Request) {
   try {
-    const { storeSlug, items, total, customer } = await req.json();
+    const { storeSlug, items, total, customer, paymentMethod } = await req.json();
 
     const store = await db.store.findUnique({ where: { slug: storeSlug } });
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
@@ -12,6 +12,7 @@ export async function POST(req: Request) {
       data: {
         storeId: store.id,
         total: parseFloat(total),
+        paymentMethod: paymentMethod || 'COD',
         customerName: customer.name,
         customerPhone: customer.phone,
         customerAddress: customer.address,

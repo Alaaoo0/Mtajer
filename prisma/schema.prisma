@@ -41,7 +41,7 @@ model Product {
   description String?
   price       Float
   image       String   @db.Text
-  category    String   @default("عام") // حقل الأقسام الجديد
+  category    String   @default("عام")
   storeId     String
   store       Store    @relation(fields: [storeId], references: [id])
   orderItems  OrderItem[]
@@ -55,6 +55,7 @@ model Order {
   store           Store       @relation(fields: [storeId], references: [id])
   total           Float
   status          String      @default("PENDING")
+  paymentMethod   String      @default("COD") // COD, BANK_TRANSFER
   customerName    String      @default("")
   customerPhone   String      @default("")
   customerAddress String      @default("")

@@ -1,6 +1,6 @@
 'use client';
 import { useCart } from '@/components/shared/CartContext';
-import { Trash2, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Trash2, ArrowRight, ShieldCheck, Banknote, CreditCard } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -11,8 +11,9 @@ export default function CartPageClient({ storeSlug, primaryColor }: { storeSlug:
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({ name: '', phone: '', address: '' });
+  const [paymentMethod, setPaymentMethod] = useState('COD');
   const [error, setError] = useState('');
-  const [showSuccess, setShowSuccess] = useState(false); // حالة النافذة
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const handleCheckout = async () => {
     if (cart.length === 0) return;
@@ -27,12 +28,12 @@ export default function CartPageClient({ storeSlug, primaryColor }: { storeSlug:
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ storeSlug, items: cart, total, customer: formData })
+        body: JSON.stringify({ storeSlug, items: cart, total, customer: formData, paymentMethod })
       });
 
       if (res.ok) {
         clearCart();
-        setShowSuccess(true); // فتح النافذة الحلوة بدل الـ alert
+        setShowSuccess(true);
       } else {
         const data = await res.json();
         throw new Error(data.error || 'حدث خطأ أثناء إتمام الطلب.');
@@ -88,6 +89,28 @@ export default function CartPageClient({ storeSlug, primaryColor }: { storeSlug:
                     <textarea placeholder="العنوان بالتفصيل" required rows={2} value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-gray-400"></textarea>
                   </div>
                 </div>
+
+                <div className="bg-white p-6 rounded-xl shadow-sm">
+                  <h3 className="text-xl font-bold mb-4 border-b pb-4">طريقة الدفع</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <label className={`border-2 rounded-xl p-4 cursor-pointer flex items-center gap-3 transition ${paymentMethod === 'COD' ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}>
+                      <input type="radio" name="payment" value="COD" checked={paymentMethod === 'COD'} onChange={() => setPaymentMethod('COD')} className="w-4 h-4 text-blue-600" />
+                      <Banknote className="text-green-600" size={24} />
+                      <div>
+                        <span className="font-bold block text-gray-800">الدفع عند الاستلام</span>
+                        <span className="text-xs text-gray-500">ادفع نقداً عند وصول الطلب</span>
+                      </div>
+                    </label>
+                    <label className={`border-2 rounded-xl p-4 cursor-pointer flex items-center gap-3 transition ${paymentMethod === 'BANK_TRANSFER' ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}>
+                      <input type="radio" name="payment" value="BANK_TRANSFER" checked={paymentMethod === 'BANK_TRANSFER'} onChange={() => setPaymentMethod('BANK_TRANSFER')} className="w-4 h-4 text-blue-600" />
+                      <CreditCard className="text-blue-600" size={24} />
+                      <div>
+                        <span className="font-bold block text-gray-800">حوالة بنكية</span>
+                        <span className="text-xs text-gray-500">سيتواصل معك التاجر للتفاصيل</span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
               </div>
 
               <div className="bg-white p-6 rounded-xl shadow-sm h-fit">
@@ -114,7 +137,6 @@ export default function CartPageClient({ storeSlug, primaryColor }: { storeSlug:
         </div>
       </div>
 
-      {/* النافذة المنبثقة */}
       <SuccessModal 
         isOpen={showSuccess} 
         onClose={() => setShowSuccess(false)} 

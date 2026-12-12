@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { decrypt } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, Package, Truck, CheckCircle, Clock } from 'lucide-react';
+import { ArrowRight, Package, Truck, CheckCircle, Clock, Banknote, CreditCard } from 'lucide-react';
 import OrderStatusBtn from './OrderStatusBtn';
 
 export default async function OrdersPage() {
@@ -31,7 +31,7 @@ export default async function OrdersPage() {
     <div className="p-10 font-sans" dir="rtl">
       <div className="flex justify-between items-center mb-8">
         <h2 className="text-3xl font-bold text-gray-800">إدارة الطلبات</h2>
-        <Link href="/dashboard" className="text-blue-600 flex items-center gap-2 font-bold hover:underline"><ArrowRight size={18} /> العودة للمنتجات</Link>
+        <Link href="/dashboard" className="text-blue-600 flex items-center gap-2 font-bold hover:underline"><ArrowRight size={18} /> العودة للرئيسية</Link>
       </div>
 
       {store.orders.length === 0 ? (
@@ -42,19 +42,22 @@ export default async function OrdersPage() {
         <div className="space-y-6">
           {store.orders.map((order) => (
             <div key={order.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-              <div className="flex justify-between items-center border-b pb-4 mb-4">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b pb-4 mb-4 gap-4">
                 <div>
                   <p className="text-sm text-gray-500">طلب رقم: <span className="font-mono font-bold text-gray-800">{order.id.slice(-6).toUpperCase()}</span></p>
                   <p className="text-sm text-gray-500">{new Date(order.createdAt).toLocaleDateString('ar-EG')}</p>
                   <p className="text-sm font-bold text-gray-700 mt-1">الزبون: {order.customerName} - {order.customerPhone}</p>
                   <p className="text-sm text-gray-500">{order.customerAddress}</p>
                 </div>
-                <div className="flex flex-col items-end gap-2">
-                  <div className="flex items-center gap-2 font-bold">
+                <div className="flex flex-col items-end gap-3">
+                  <div className="flex items-center gap-2 font-bold bg-gray-50 px-3 py-1 rounded-lg">
                     {getStatusIcon(order.status)}
                     <span className={order.status === 'PENDING' ? 'text-yellow-600' : order.status === 'SHIPPED' ? 'text-blue-600' : 'text-green-600'}>
                       {order.status === 'PENDING' ? 'قيد المراجعة' : order.status === 'SHIPPED' ? 'تم الشحن' : 'تم التوصيل'}
                     </span>
+                  </div>
+                  <div className={`flex items-center gap-2 text-sm font-bold px-3 py-1 rounded-lg ${order.paymentMethod === 'COD' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
+                    {order.paymentMethod === 'COD' ? <><Banknote size={16}/> دفع عند الاستلام</> : <><CreditCard size={16}/> حوالة بنكية</>}
                   </div>
                   <OrderStatusBtn orderId={order.id} currentStatus={order.status} />
                 </div>
