@@ -2,17 +2,15 @@ import { db } from '@/lib/db';
 import StoreClient from './StoreClient';
 import { notFound } from 'next/navigation';
 
-// تفعيل الكاش لتسريع التحميل الأولي
 export const revalidate = 60; 
 
 export default async function StorePage({ params }: { params: Promise<{ storeSlug: string }> }) {
   const { storeSlug } = await params;
 
-  // بنجيب أول 12 منتج بس عشان الصفحة تفتح بسرعة الصاروخ
   const storeData = await db.store.findUnique({
     where: { slug: storeSlug },
     include: { 
-      sections: true,
+      sections: { orderBy: { order: 'asc' } },
       products: { take: 12, orderBy: { createdAt: 'desc' } }
     }
   });
