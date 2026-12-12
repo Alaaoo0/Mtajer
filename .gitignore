@@ -42,3 +42,5 @@ next-env.d.ts
 .neon
 .env
 node_modules/
+.env
+node_modules/
