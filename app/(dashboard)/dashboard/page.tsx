@@ -74,6 +74,9 @@ export default async function MerchantDashboard() {
         <Link href="/dashboard/sections" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 rounded-lg font-bold">
           <Layers size={20} /> أقسام الصفحة
         </Link>
+        <Link href="/dashboard/sections" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 rounded-lg font-bold">
+          <Layers size={20} /> أقسام الصفحة
+        </Link>
         <Link href="/dashboard/settings" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 rounded-lg font-bold">
           <Settings size={20} /> الإعدادات
         </Link>
