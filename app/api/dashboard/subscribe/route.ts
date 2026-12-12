@@ -10,23 +10,27 @@ export async function POST(req: Request) {
     const payload = await decrypt(session);
 
     const { plan, receipt } = await req.json();
-    const amounts: any = { PRO: 29, BUSINESS: 99 };
-    const amount = amounts[plan] || 0;
-
     const store = await db.store.findUnique({ where: { ownerId: payload.id } });
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
 
+    // إذا كانت الباقة مجانية (FREE)، نفعلها فوراً بدون طلب دفع
+    if (plan === 'FREE') {
+      await db.store.update({
+        where: { id: store.id },
+        data: { plan: 'FREE', isActive: true }
+      });
+      return NextResponse.json({ success: true, message: 'تم تفعيل الباقة المجانية' });
+    }
+
+    // إذا كانت الباقة مدفوعة، ننشئ طلب دفع
+    const amounts: any = { PRO: 29, BUSINESS: 99 };
+    const amount = amounts[plan] || 0;
+
     await db.paymentRequest.create({
-      data: {
-        storeId: store.id,
-        plan,
-        amount,
-        receipt,
-        status: 'PENDING'
-      }
+      data: { storeId: store.id, plan, amount, receipt, status: 'PENDING' }
     });
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, message: 'تم إرسال طلب الدفع' });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

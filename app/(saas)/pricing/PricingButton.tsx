@@ -1,18 +1,19 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { X, CheckCircle, Copy } from 'lucide-react';
+import { X, CheckCircle, Copy, ArrowRight } from 'lucide-react';
 
 export default function PricingButton({ plan, isPopular }: { plan: string, isPopular: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
   const [receipt, setReceipt] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const router = useRouter();
 
-  const handleSubscribe = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!receipt) return setError('الرجاء إدخال رقم العملية أو لصق الإيصال');
+  const handleSubscribe = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (plan !== 'FREE' && !receipt) return setError('الرجاء إدخال رقم العملية');
     
     setLoading(true);
     setError('');
@@ -23,11 +24,11 @@ export default function PricingButton({ plan, isPopular }: { plan: string, isPop
         body: JSON.stringify({ plan, receipt })
       });
       
+      const data = await res.json();
       if (res.ok) {
-        alert('تم إرسال طلبك بنجاح! سيتم تفعيل حسابك بعد مراجعة الدفع.');
-        router.push('/dashboard');
+        setIsOpen(false);
+        setShowSuccess(true); // نفتح نافذة النجاح
       } else {
-        const data = await res.json();
         setError(data.error || 'حدث خطأ');
       }
     } catch (e) {
@@ -39,23 +40,46 @@ export default function PricingButton({ plan, isPopular }: { plan: string, isPop
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
-    alert('تم نسخ الرقم!');
   };
 
+  // زر الباقة المجانية
+  if (plan === 'FREE') {
+    return (
+      <>
+        <button onClick={() => handleSubscribe()} disabled={loading} className="block w-full py-3 rounded-xl text-center font-bold transition bg-gray-100 text-gray-800 hover:bg-gray-200">
+          {loading ? 'جاري التفعيل...' : 'تفعيل مجاني'}
+        </button>
+        {showSuccess && (
+          <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowSuccess(false)}></div>
+            <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 text-center" dir="rtl">
+              <CheckCircle size={64} className="text-green-500 mx-auto mb-4" />
+              <h2 className="text-2xl font-extrabold text-gray-900 mb-2">تم تفعيل الباقة المجانية!</h2>
+              <p className="text-gray-500 mb-6">يمكنك الآن البدء بإضافة منتجاتك لمتجرك.</p>
+              <button onClick={() => router.push('/dashboard')} className="w-full bg-gray-900 text-white py-3 rounded-xl font-bold hover:bg-black transition">الذهاب للوحة التحكم</button>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  // زر الباقات المدفوعة
   return (
     <>
       <button onClick={() => setIsOpen(true)} className={`block w-full py-3 rounded-xl text-center font-bold transition ${isPopular || plan === 'BUSINESS' ? 'bg-white text-gray-900 hover:bg-gray-100' : 'bg-blue-600 text-white hover:bg-blue-700'}`}>
         اشترك الآن
       </button>
 
+      {/* نافذة الدفع */}
       {isOpen && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsOpen(false)}></div>
-          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-8" dir="rtl">
+          <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8" dir="rtl">
             <button onClick={() => setIsOpen(false)} className="absolute top-4 left-4 text-gray-400 hover:text-gray-600"><X size={24}/></button>
             
             <h2 className="text-2xl font-extrabold text-gray-900 mb-2">إتمام الاشتراك</h2>
-            <p className="text-gray-500 mb-6">لتفعيل باقة {plan}، يرجى تحويل المبلغ إلى الحساب التالي:</p>
+            <p className="text-gray-500 mb-6 text-sm">لتفعيل باقة <strong className="text-blue-600">{plan}</strong>، يرجى تحويل المبلغ إلى الحساب التالي:</p>
             
             <div className="bg-gray-50 p-4 rounded-xl space-y-3 mb-6 border border-gray-200">
               <div className="flex justify-between items-center">
@@ -72,15 +96,30 @@ export default function PricingButton({ plan, isPopular }: { plan: string, isPop
             </div>
 
             <form onSubmit={handleSubscribe}>
-              <label className="block text-sm font-bold text-gray-700 mb-2">رقم العملية (Transaction ID) أو لصق الإيصال</label>
-              <textarea required rows={3} value={receipt} onChange={e => setReceipt(e.target.value)} placeholder="مثال: TRX-987654321" className="w-full p-3 border border-gray-200 rounded-lg mb-4 outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+              <label className="block text-sm font-bold text-gray-700 mb-2">رقم العملية (Transaction ID)</label>
+              <input type="text" required value={receipt} onChange={e => setReceipt(e.target.value)} placeholder="مثال: TRX-987654321" className="w-full p-3 border border-gray-200 rounded-lg mb-4 outline-none focus:ring-2 focus:ring-blue-500" />
               
               {error && <p className="text-red-500 text-sm font-bold mb-4">{error}</p>}
               
               <button type="submit" disabled={loading} className="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition disabled:opacity-50 flex items-center justify-center gap-2">
-                <CheckCircle size={20} /> {loading ? 'جاري الإرسال...' : 'لقد قمت بالدفع، إرسال الطلب'}
+                {loading ? 'جاري الإرسال...' : 'لقد قمت بالدفع، إرسال الطلب'}
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* نافذة نجاح الدفع */}
+      {showSuccess && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowSuccess(false)}></div>
+          <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 text-center" dir="rtl">
+            <CheckCircle size={64} className="text-green-500 mx-auto mb-4" />
+            <h2 className="text-2xl font-extrabold text-gray-900 mb-2">تم إرسال طلبك!</h2>
+            <p className="text-gray-500 mb-6 leading-relaxed">سيتم مراجعة الدفع وتفعيل حسابك قريباً جداً. رح نطيرك للوحة التحكم عشان تبلش شغل.</p>
+            <button onClick={() => router.push('/dashboard')} className="w-full bg-gray-900 text-white py-3 rounded-xl font-bold hover:bg-black transition flex justify-center items-center gap-2">
+              الذهاب للوحة التحكم <ArrowRight size={18}/>
+            </button>
           </div>
         </div>
       )}
