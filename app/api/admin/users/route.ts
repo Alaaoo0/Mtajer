@@ -20,22 +20,38 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: 'ما بتقدر تحذف حسابك يا زعيم!' }, { status: 400 });
     }
 
-    // لازم نحذف المتجر أولاً (بسبب الـ Foreign Key)
     const store = await db.store.findUnique({ where: { ownerId: userId } });
+    
     if (store) {
-      // حذف منتجات المتجر
+      // 1. حذف عناصر الطلبات (OrderItems) أولاً
+      await db.orderItem.deleteMany({
+        where: { order: { storeId: store.id } }
+      });
+      
+      // 2. حذف الطلبات (Orders)
+      await db.order.deleteMany({ where: { storeId: store.id } });
+      
+      // 3. حذف التقييمات (Reviews)
+      await db.review.deleteMany({ where: { product: { storeId: store.id } } });
+      
+      // 4. حذف المنتجات (Products)
       await db.product.deleteMany({ where: { storeId: store.id } });
-      // حذف كوبونات المتجر
+      
+      // 5. حذف الأقسام، الكوبونات، وطلبات الدفع
+      await db.section.deleteMany({ where: { storeId: store.id } });
       await db.coupon.deleteMany({ where: { storeId: store.id } });
-      // حذف المتجر نفسه (الطلبات بتنحذف معها بسبب Cascade)
+      await db.paymentRequest.deleteMany({ where: { storeId: store.id } });
+      
+      // 6. حذف المتجر نفسه
       await db.store.delete({ where: { id: store.id } });
     }
 
-    // حذف المستخدم
+    // 7. حذف المستخدم
     await db.user.delete({ where: { id: userId } });
 
     return NextResponse.json({ success: true });
   } catch (error: any) {
+    console.error("Delete Error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
