@@ -22,18 +22,21 @@ export default async function MerchantDashboard() {
 
   if (!store) return <div className="p-10 text-center text-red-500">المتجر غير موجود</div>;
 
-  if (!store.isActive) {
+  // فحص إذا المتجر مجمد أو الاشتراك منتهي
+  const isExpired = store.planExpiresAt && new Date(store.planExpiresAt) < new Date();
+
+  if (!store.isActive || isExpired) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center font-sans p-4" dir="rtl">
         <div className="bg-white p-10 rounded-3xl shadow-xl max-w-lg w-full text-center border-t-4 border-red-500">
           <div className="w-24 h-24 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
             <Lock size={48} />
           </div>
-          <h1 className="text-3xl font-extrabold text-gray-900 mb-4">متجرك مجمد حالياً!</h1>
-          <p className="text-gray-500 mb-8 leading-relaxed">عذراً يا شريكنا العزيز، متجرك غير نشط حالياً. يرجى اختيار إحدى الباقات والاشتراك بها لتفعيل متجرك والبدء بعرض منتجاتك للزبائن.</p>
+          <h1 className="text-3xl font-extrabold text-gray-900 mb-4">متجرك مجمد أو انتهى اشتراكك!</h1>
+          <p className="text-gray-500 mb-8 leading-relaxed">عذراً يا شريكنا العزيز، متجرك غير نشط حالياً. يرجى تجديد اشتراكك لتفعيل متجرك والبدء بعرض منتجاتك للزبائن.</p>
           <div className="flex flex-col gap-3">
             <Link href="/pricing" className="bg-blue-600 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-blue-700 transition flex items-center justify-center gap-2 shadow-lg">
-              <DollarSign size={20} /> عرض باقات الاشتراك
+              <DollarSign size={20} /> عرض باقات الاشتراك والتجديد
             </Link>
             <LogoutButton />
           </div>

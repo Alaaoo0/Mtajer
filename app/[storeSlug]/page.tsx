@@ -16,7 +16,19 @@ export default async function StorePage({ params }: { params: Promise<{ storeSlu
   });
 
   if (!storeData) notFound();
-  if (!storeData.isActive) return <div className="p-10 text-center text-red-500 font-bold" dir="rtl">المتجر مجمد مؤقتاً</div>;
+  
+  // فحص إذا المتجر مجمد أو الاشتراك منتهي
+  const isExpired = storeData.planExpiresAt && new Date(storeData.planExpiresAt) < new Date();
+  
+  if (!storeData.isActive || isExpired) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 text-center p-4" dir="rtl">
+        <div className="text-6xl mb-4">🚫</div>
+        <h1 className="text-3xl font-extrabold text-gray-800 mb-2">هذا المتجر مجمد مؤقتاً</h1>
+        <p className="text-gray-500 max-w-md">عذراً، هذا المتجر غير متاح حالياً للتصفح أو الشراء. يرجى المحاولة لاحقاً.</p>
+      </div>
+    );
+  }
 
   const totalProductsCount = await db.product.count({ where: { storeId: storeData.id } });
 

@@ -9,16 +9,19 @@ export async function PUT(req: Request) {
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const payload = await decrypt(session);
 
-    // التأكد إن اللي عم يعدل هو أدمن
     if (payload.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'أنت مو أدمن يا boss man!' }, { status: 403 });
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    const { storeId, plan, isActive } = await req.json();
+    const { storeId, plan, isActive, planExpiresAt } = await req.json();
 
     const updatedStore = await db.store.update({
       where: { id: storeId },
-      data: { plan, isActive }
+      data: { 
+        plan, 
+        isActive, 
+        planExpiresAt: planExpiresAt ? new Date(planExpiresAt) : null 
+      }
     });
 
     return NextResponse.json(updatedStore);
