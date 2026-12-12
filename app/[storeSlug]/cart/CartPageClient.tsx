@@ -29,9 +29,8 @@ export default function CartPageClient({ storeSlug, primaryColor }: { storeSlug:
       });
 
       if (res.ok) {
-        alert('تم استلام طلبك بنجاح! سنتواصل معك قريباً.');
         clearCart();
-        router.push(`/${storeSlug}`);
+        router.push(`/${storeSlug}/success`); // التوجه لصفحة النجاح
       } else {
         const data = await res.json();
         throw new Error(data.error || 'حدث خطأ أثناء إتمام الطلب.');
