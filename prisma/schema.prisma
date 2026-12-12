@@ -23,6 +23,8 @@ model Store {
   slug         String   @unique
   description  String?  @default("أفضل تشكيلة عصرية بأسعار تنافسية")
   templateId   String   @default("classic")
+  logo         String?  @db.Text
+  primaryColor String?  @default("#2563eb")
   ownerId      String   @unique
   owner        User     @relation(fields: [ownerId], references: [id])
   products     Product[]
@@ -37,7 +39,7 @@ model Product {
   name        String
   description String?
   price       Float
-  image       String
+  image       String   @db.Text
   storeId     String
   store       Store    @relation(fields: [storeId], references: [id])
   orderItems  OrderItem[]

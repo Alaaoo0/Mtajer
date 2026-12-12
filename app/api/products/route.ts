@@ -15,13 +15,7 @@ export async function POST(req: Request) {
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
 
     const product = await db.product.create({
-      data: { 
-        name, 
-        price: parseFloat(price), 
-        image: image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80', 
-        description, 
-        storeId: store.id 
-      }
+      data: { name, price: parseFloat(price), image, description, storeId: store.id }
     });
     return NextResponse.json(product);
   } catch (error) {

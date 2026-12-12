@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export function Navbar({ storeName, storeSlug }: { storeName: string, storeSlug?: string }) {
+export function Navbar({ storeName, storeSlug, logo }: { storeName: string, storeSlug?: string, logo?: string }) {
   const { cart } = useCart();
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const [searchQuery, setSearchQuery] = useState('');
@@ -23,10 +23,12 @@ export function Navbar({ storeName, storeSlug }: { storeName: string, storeSlug?
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         <div className="flex items-center gap-4">
           <Menu className="md:hidden cursor-pointer text-gray-600" />
-          <Link href={storeSlug ? `/${storeSlug}` : '/'} className="text-2xl font-extrabold text-blue-600">{storeName}</Link>
+          <Link href={storeSlug ? `/${storeSlug}` : '/'} className="flex items-center gap-2">
+            {logo && <img src={logo} alt={storeName} className="h-10 w-auto object-contain" />}
+            <span className="text-2xl font-extrabold text-blue-600">{storeName}</span>
+          </Link>
         </div>
         
-        {/* محرك البحث */}
         <form onSubmit={handleSearch} className="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2 w-1/3">
           <button type="submit"><Search size={18} className="text-gray-400 ml-2 hover:text-blue-600 transition" /></button>
           <input 

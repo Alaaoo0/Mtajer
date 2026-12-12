@@ -8,11 +8,22 @@ export default function SettingsForm({ store }: { store: any }) {
   const [formData, setFormData] = useState({
     name: store.name,
     description: store.description || '',
-    templateId: store.templateId
+    templateId: store.templateId,
+    primaryColor: store.primaryColor || '#2563eb'
   });
+  const [logoBase64, setLogoBase64] = useState(store.logo || '');
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => setLogoBase64(reader.result as string);
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleSave = async (e: any) => {
     e.preventDefault();
@@ -21,7 +32,7 @@ export default function SettingsForm({ store }: { store: any }) {
       const res = await fetch('/api/store/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({ ...formData, logo: logoBase64 })
       });
       if (res.ok) {
         setSaved(true);
@@ -52,6 +63,18 @@ export default function SettingsForm({ store }: { store: any }) {
             <label className="block text-sm font-bold text-gray-700 mb-2">وصف المتجر</label>
             <textarea rows={3} value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"></textarea>
           </div>
+          
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-2">شعار المتجر (Logo)</label>
+            <input type="file" accept="image/*" onChange={handleLogoUpload} className="w-full p-2 border border-gray-200 rounded-lg text-sm bg-gray-50" />
+            {logoBase64 && <img src={logoBase64} className="mt-2 h-16 object-contain" alt="Logo Preview" />}
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-2">اللون الأساسي للمتجر</label>
+            <input type="color" value={formData.primaryColor} onChange={e => setFormData({...formData, primaryColor: e.target.value})} className="w-full p-1 h-12 border border-gray-200 rounded-lg cursor-pointer" />
+          </div>
+
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-2">القالب (Template)</label>
             <select value={formData.templateId} onChange={e => setFormData({...formData, templateId: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white">
@@ -59,6 +82,7 @@ export default function SettingsForm({ store }: { store: any }) {
               <option value="bazaria">بازاريا (Bazaria)</option>
               <option value="voltix">فولتكس (Voltix)</option>
               <option value="abaq">عبق (Abaq)</option>
+              <option value="sufra">سفرة (Sufra)</option>
             </select>
           </div>
           <button type="submit" disabled={loading} className="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700 flex items-center gap-2 transition disabled:opacity-50">
