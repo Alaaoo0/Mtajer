@@ -1,3 +1,4 @@
+export const revalidate = 60; // تحديث الكاش كل 60 ثانية
 import { db } from '@/lib/db';
 import StoreClient from './StoreClient';
 import { notFound } from 'next/navigation';
