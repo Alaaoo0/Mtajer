@@ -35,6 +35,8 @@ model Store {
   openingHours   String?  @db.Text
   deliveryInfo   String?  @db.Text
   paymentDetails String?  @db.Text 
+  totalProductsCreated Int  @default(0)
+  totalProductsCreated Int  @default(0)
   shippingRates  String?  @db.Text 
   ownerId        String   @unique
   owner          User     @relation(fields: [ownerId], references: [id])

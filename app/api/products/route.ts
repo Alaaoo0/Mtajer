@@ -11,23 +11,25 @@ export async function POST(req: Request) {
     const payload = await decrypt(session);
 
     const { name, price, image, description, category } = await req.json();
-
     const store = await db.store.findUnique({ where: { ownerId: payload.id } });
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
 
-    // فحص حدود الباقة
     const limits = { FREE: 10, PRO: 100, BUSINESS: 999999 };
     const currentLimit = limits[store.plan as keyof typeof limits] || 10;
-    const productCount = await db.product.count({ where: { storeId: store.id } });
 
-    if (productCount >= currentLimit) {
+    if (store.totalProductsCreated >= currentLimit) {
       return NextResponse.json({ 
-        error: `لقد وصلت للحد الأقصى (${currentLimit} منتج) في باقة ${store.plan}. يرجى ترقية الباقة لإضافة المزيد!` 
+        error: `لقد وصلت للحد الأقصى (${currentLimit} منتج) في باقة ${store.plan}. يرجى ترقية الباقة!` 
       }, { status: 403 });
     }
 
     const product = await db.product.create({
       data: { name, price: parseFloat(price), image, description, category, storeId: store.id }
+    });
+
+    await db.store.update({
+      where: { id: store.id },
+      data: { totalProductsCreated: { increment: 1 } }
     });
 
     revalidatePath(`/${store.slug}`);

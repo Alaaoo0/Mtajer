@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import AddProductForm from './AddProductForm';
 import StoreStatusToggle from './StoreStatusToggle';
 import LogoutButton from '@/components/shared/LogoutButton';
+import ProductActions from './ProductActions';
 import { Toaster } from 'react-hot-toast';
 
 export default async function MerchantDashboard() {
@@ -53,6 +54,7 @@ export default async function MerchantDashboard() {
     _sum: { total: true }
   });
   const totalRevenue = totalRevenueData._sum.total || 0;
+  const productLimit = store.plan === "FREE" ? 10 : store.plan === "PRO" ? 100 : 999999;
 
   return (
     <div className="flex min-h-screen bg-slate-50 font-sans" dir="rtl">
@@ -102,7 +104,6 @@ export default async function MerchantDashboard() {
           <StoreStatusToggle isOpen={store.isOpen} />
         </div>
         
-        {/* كروت الإحصائيات */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
           <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex items-center gap-4 relative overflow-hidden group">
             <div className="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-bl-full -z-10 group-hover:scale-110 transition-transform"></div>
@@ -124,8 +125,8 @@ export default async function MerchantDashboard() {
             <div className="absolute top-0 right-0 w-24 h-24 bg-purple-50 rounded-bl-full -z-10 group-hover:scale-110 transition-transform"></div>
             <div className="bg-purple-100 text-purple-600 p-4 rounded-2xl"><Package size={28} /></div>
             <div>
-              <p className="text-gray-500 font-bold text-sm mb-1">عدد المنتجات</p>
-              <h3 className="text-2xl font-black text-gray-900">{store.products.length}</h3>
+              <p className="text-gray-500 font-bold text-sm mb-1">المنتجات المضافة</p>
+              <h3 className="text-2xl font-black text-gray-900">{store.totalProductsCreated} / {productLimit === 999999 ? '∞' : productLimit}</h3>
             </div>
           </div>
         </div>
@@ -134,21 +135,24 @@ export default async function MerchantDashboard() {
           <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 p-6">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xl font-bold text-gray-900">أحدث المنتجات</h3>
-              <AddProductForm currentCount={store.products.length} limit={store.plan === "FREE" ? 10 : store.plan === "PRO" ? 100 : 999999} plan={store.plan} />
+              <AddProductForm currentCount={store.totalProductsCreated} limit={productLimit} plan={store.plan} />
             </div>
             {store.products.length === 0 ? (
               <div className="text-center py-10 bg-gray-50 rounded-2xl border border-dashed border-gray-200">
                 <p className="text-gray-500 font-medium">لا توجد منتجات. ابدأ بإضافة منتجك الأول!</p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {store.products.map(p => (
-                  <div key={p.id} className="flex items-center gap-4 p-3 hover:bg-gray-50 rounded-2xl transition border border-transparent hover:border-gray-100">
-                    <img src={p.image} className="w-14 h-14 rounded-xl object-cover shadow-sm" alt="" />
-                    <div className="flex-1">
-                      <p className="font-bold text-gray-800 text-sm">{p.name}</p>
-                      <p className="text-blue-600 font-black text-xs mt-1">{p.price.toLocaleString()} ل.ل</p>
+                  <div key={p.id} className="p-3 border border-gray-100 rounded-2xl hover:shadow-md transition bg-white">
+                    <div className="flex items-center gap-3">
+                      <img src={p.image} className="w-14 h-14 rounded-xl object-cover shadow-sm" alt="" />
+                      <div className="flex-1">
+                        <p className="font-bold text-gray-800 text-sm line-clamp-1">{p.name}</p>
+                        <p className="text-blue-600 font-black text-xs mt-1">{p.price.toLocaleString()} ل.ل</p>
+                      </div>
                     </div>
+                    <ProductActions product={p} />
                   </div>
                 ))}
               </div>
