@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { revalidatePath } from 'next/cache';
 
 export async function POST(req: Request) {
   try {
-    const { storeSlug, items, total, customer, paymentMethod } = await req.json();
+    const { storeSlug, items, total, customer, paymentMethod, shippingCost } = await req.json();
 
     const store = await db.store.findUnique({ where: { slug: storeSlug } });
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
@@ -16,6 +17,8 @@ export async function POST(req: Request) {
         customerName: customer.name,
         customerPhone: customer.phone,
         customerAddress: customer.address,
+        city: customer.city,
+        shippingCost: parseFloat(shippingCost) || 0,
         items: {
           create: items.map((item: any) => ({
             productId: item.id,
@@ -26,9 +29,9 @@ export async function POST(req: Request) {
       }
     });
 
+    revalidatePath(`/${storeSlug}`);
     return NextResponse.json({ message: 'Order created', order });
   } catch (error: any) {
-    console.error("Order Error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }

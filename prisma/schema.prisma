@@ -29,6 +29,7 @@ model Store {
   plan           String   @default("FREE")
   planExpiresAt  DateTime?
   paymentDetails String?  @db.Text 
+  shippingRates  String?  @db.Text 
   ownerId        String   @unique
   owner          User     @relation(fields: [ownerId], references: [id])
   products       Product[]
@@ -73,6 +74,8 @@ model Order {
   customerName    String      @default("")
   customerPhone   String      @default("")
   customerAddress String      @default("")
+  city            String?     
+  shippingCost    Float       @default(0) 
   createdAt       DateTime    @default(now())
   items           OrderItem[]
 }
