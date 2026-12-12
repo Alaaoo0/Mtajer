@@ -21,8 +21,12 @@ export default async function StoreLayout({
     <WishlistProvider storeSlug={storeSlug}>
       <CartProvider storeSlug={storeSlug}>
         <div className="min-h-screen flex flex-col font-sans bg-[#f8fafc]">
-          {/* الـ Navbar صار هنا، فوق كل شي */}
-          <Navbar storeName={store.name} storeSlug={storeSlug} logo={store.logo} primaryColor={store.primaryColor} />
+          <Navbar 
+            storeName={store.name} 
+            storeSlug={storeSlug} 
+            logo={store.logo || undefined} 
+            primaryColor={store.primaryColor || undefined} 
+          />
           <main className="flex-grow">
             {children}
           </main>
