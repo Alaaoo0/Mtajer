@@ -51,8 +51,9 @@ export default async function MerchantDashboard() {
 
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans" dir="rtl">
-      <aside className="w-64 bg-white border-l border-gray-200 p-6 flex flex-col gap-4">
+      <aside className="w-64 bg-white border-l border-gray-200 p-6 flex flex-col gap-2">
         <h1 className="text-2xl font-extrabold text-blue-600 mb-6 truncate">متجري: {store.name}</h1>
+        
         <Link href="/dashboard" className="flex items-center gap-3 p-3 bg-blue-50 text-blue-600 rounded-lg font-bold">
           <Package size={20} /> الرئيسية
         </Link>
@@ -71,17 +72,12 @@ export default async function MerchantDashboard() {
         <Link href="/dashboard/analytics" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 rounded-lg font-bold">
           <BarChart2 size={20} /> التحليلات
         </Link>
-        <Link href="/dashboard/sections" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 rounded-lg font-bold">
-          <Layers size={20} /> أقسام الصفحة
-        </Link>
-        <Link href="/dashboard/sections" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 rounded-lg font-bold">
-          <Layers size={20} /> أقسام الصفحة
-        </Link>
         <Link href="/dashboard/settings" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 rounded-lg font-bold">
           <Settings size={20} /> الإعدادات
         </Link>
-        <div className="mt-auto flex flex-col gap-2">
-          <Link href={`/${store.slug}`} target="_blank" className="flex items-center justify-center gap-2 p-3 bg-green-500 text-white rounded-lg font-bold hover:bg-green-600 transition">
+        
+        <div className="mt-auto pt-6 flex flex-col gap-2 border-t border-gray-100">
+          <Link href={`/${store.slug}`} target="_blank" className="flex items-center justify-center gap-2 p-3 bg-green-500 text-white rounded-lg font-bold hover:bg-green-600 transition shadow-sm">
             <ExternalLink size={18} /> زيارة المتجر
           </Link>
           <LogoutButton />
