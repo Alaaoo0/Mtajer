@@ -1,34 +1,50 @@
 'use client';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { templateRegistry } from '@/templates/registry';
-import { Search } from 'lucide-react';
+import { Search, Loader2 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 
-export default function StoreClient({ initialStoreData, storeSlug }: { initialStoreData: any, storeSlug: string }) {
+export default function StoreClient({ initialStoreData, storeSlug, totalProductsCount }: { initialStoreData: any, storeSlug: string, totalProductsCount: number }) {
   const searchParams = useSearchParams();
   const initialQ = searchParams.get('q') || '';
   
   const [activeCategory, setActiveCategory] = useState('');
   const [searchQuery, setSearchQuery] = useState(initialQ);
-  const [visibleCount, setVisibleCount] = useState(12);
+  const [products, setProducts] = useState(initialStoreData.products);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(initialStoreData.products.length < totalProductsCount);
 
-  useEffect(() => {
-    setSearchQuery(initialQ);
-    setVisibleCount(12);
-  }, [initialQ]);
+  // استخراج الأقسام من المنتجات الأولية (أو ممكن نجيبها من الـ API لاحقاً)
+  const categories = Array.from(new Set(initialStoreData.products.map((p: any) => p.category).filter(Boolean)));
 
-  const categories = useMemo(() => {
-    return Array.from(new Set(initialStoreData.products.map((p: any) => p.category).filter(Boolean)));
-  }, [initialStoreData.products]);
+  const fetchMore = async (reset = false) => {
+    setIsLoadingMore(true);
+    try {
+      const currentSkip = reset ? 12 : products.length;
+      const res = await fetch(`/api/stores/${storeSlug}/products?skip=${currentSkip}&take=12&category=${activeCategory}&q=${searchQuery}`);
+      const newProducts = await res.json();
+      
+      if (reset) {
+        setProducts(newProducts);
+      } else {
+        setProducts(prev => [...prev, ...newProducts]);
+      }
+      
+      // إذا جبنا أقل من 12، معناه خلصوا
+      setHasMore(newProducts.length === 12);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
 
-  const filteredProducts = useMemo(() => {
-    let result = initialStoreData.products;
-    if (activeCategory) result = result.filter((p: any) => p.category === activeCategory);
-    if (searchQuery) result = result.filter((p: any) => p.name.toLowerCase().includes(searchQuery.toLowerCase()));
-    return result;
-  }, [initialStoreData.products, activeCategory, searchQuery]);
+  const handleCategoryChange = (cat: string) => {
+    setActiveCategory(cat);
+    // لما نغير القسم، منجيب أول 12 منتج من هالقسم
+    setTimeout(() => fetchMore(true), 0); 
+  };
 
-  const displayedProducts = filteredProducts.slice(0, visibleCount);
   const SelectedTemplate = templateRegistry[initialStoreData.templateId] || templateRegistry['classic'];
 
   return (
@@ -42,6 +58,7 @@ export default function StoreClient({ initialStoreData, storeSlug }: { initialSt
               placeholder="ابحث عن أي منتج..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && fetchMore(true)}
               className="w-full bg-gray-50 text-gray-800 border border-gray-200 rounded-2xl py-3.5 px-12 outline-none focus:ring-2 focus:ring-green-500 transition-all font-medium"
             />
             <Search className="absolute right-4 top-4 text-gray-400" size={20} />
@@ -54,7 +71,7 @@ export default function StoreClient({ initialStoreData, storeSlug }: { initialSt
         <div className="bg-white border-b sticky top-[73px] z-40 shadow-sm" dir="rtl">
           <div className="container mx-auto px-4 flex gap-8 overflow-x-auto scrollbar-hide pt-4">
             <button 
-              onClick={() => { setActiveCategory(''); setVisibleCount(12); }} 
+              onClick={() => handleCategoryChange('')} 
               className={`pb-3 text-sm font-bold whitespace-nowrap transition-colors border-b-4 ${!activeCategory && !searchQuery ? 'border-green-600 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-900'}`}
             >
               كل الأقسام
@@ -62,7 +79,7 @@ export default function StoreClient({ initialStoreData, storeSlug }: { initialSt
             {categories.map((c: any) => (
               <button 
                 key={c} 
-                onClick={() => { setActiveCategory(c); setVisibleCount(12); }} 
+                onClick={() => handleCategoryChange(c)} 
                 className={`pb-3 text-sm font-bold whitespace-nowrap transition-colors border-b-4 ${activeCategory === c ? 'border-green-600 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-900'}`}
               >
                 {c}
@@ -73,16 +90,19 @@ export default function StoreClient({ initialStoreData, storeSlug }: { initialSt
       )}
 
       {/* القالب */}
-      <SelectedTemplate storeData={{ ...initialStoreData, products: displayedProducts }} storeSlug={storeSlug} />
+      <div className="bg-[#f8fafc] min-h-screen">
+        <SelectedTemplate storeData={{ ...initialStoreData, products }} storeSlug={storeSlug} />
+      </div>
 
       {/* زر تحميل المزيد */}
-      {visibleCount < filteredProducts.length && (
-        <div className="container mx-auto px-4 py-10 text-center" dir="rtl">
+      {hasMore && (
+        <div className="container mx-auto px-4 py-10 text-center bg-[#f8fafc]" dir="rtl">
           <button 
-            onClick={() => setVisibleCount((prev) => prev + 12)} 
-            className="bg-white border-2 border-gray-900 text-gray-900 px-10 py-3 rounded-xl font-extrabold text-lg hover:bg-gray-900 hover:text-white transition shadow-lg inline-flex items-center gap-2"
+            onClick={() => fetchMore(false)} 
+            disabled={isLoadingMore}
+            className="bg-white border-2 border-gray-900 text-gray-900 px-10 py-3 rounded-xl font-extrabold text-lg hover:bg-gray-900 hover:text-white transition shadow-lg inline-flex items-center gap-2 disabled:opacity-50"
           >
-            تحميل المزيد
+            {isLoadingMore ? <><Loader2 size={20} className="animate-spin" /> جاري التحميل...</> : 'تحميل المزيد'}
           </button>
         </div>
       )}

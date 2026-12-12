@@ -10,7 +10,6 @@ export default function AddProductForm() {
   const [error, setError] = useState('');
   const router = useRouter();
 
-  // دالة ضغط الصورة عشان السرعة
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -19,7 +18,7 @@ export default function AddProductForm() {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 600; // تصغير العرض لـ 600 بكسل
+          const MAX_WIDTH = 500; // صغرنا العرض لـ 500 بكسل
           const scaleSize = MAX_WIDTH / img.width;
           canvas.width = MAX_WIDTH;
           canvas.height = img.height * scaleSize;
@@ -27,8 +26,8 @@ export default function AddProductForm() {
           const ctx = canvas.getContext('2d');
           ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
           
-          // ضغط الصورة بجودة 70% عشان تصير خفيفة جداً
-          const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+          // ضغط الصورة بصيغة WebP (أخف بكتير من JPG) وبجودة 60%
+          const compressedBase64 = canvas.toDataURL('image/webp', 0.6);
           setImageBase64(compressedBase64);
         };
         img.src = event.target?.result as string;
