@@ -9,11 +9,21 @@ export async function POST(req: Request) {
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const payload = await decrypt(session);
 
-    const { plan } = await req.json();
+    const { plan, receipt } = await req.json();
+    const amounts: any = { PRO: 29, BUSINESS: 99 };
+    const amount = amounts[plan] || 0;
 
-    await db.store.update({
-      where: { ownerId: payload.id },
-      data: { plan }
+    const store = await db.store.findUnique({ where: { ownerId: payload.id } });
+    if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
+
+    await db.paymentRequest.create({
+      data: {
+        storeId: store.id,
+        plan,
+        amount,
+        receipt,
+        status: 'PENDING'
+      }
     });
 
     return NextResponse.json({ success: true });

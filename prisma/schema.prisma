@@ -26,12 +26,14 @@ model Store {
   logo         String?  @db.Text
   primaryColor String?  @default("#2563eb")
   isActive     Boolean  @default(false) 
+  plan         String   @default("FREE")
+  planExpiresAt DateTime? // تاريخ انتهاء الاشتراك
   ownerId      String   @unique
   owner        User     @relation(fields: [ownerId], references: [id])
   products     Product[]
   orders       Order[]
   coupons      Coupon[]
-  plan         String   @default("FREE")
+  paymentRequests PaymentRequest[]
   createdAt    DateTime @default(now())
 }
 
@@ -55,7 +57,7 @@ model Order {
   store           Store       @relation(fields: [storeId], references: [id])
   total           Float
   status          String      @default("PENDING")
-  paymentMethod   String      @default("COD") // COD, BANK_TRANSFER
+  paymentMethod   String      @default("COD")
   customerName    String      @default("")
   customerPhone   String      @default("")
   customerAddress String      @default("")
@@ -91,4 +93,16 @@ model Review {
   rating    Int
   comment   String
   createdAt DateTime @default(now())
+}
+
+// جدول طلبات الدفع
+model PaymentRequest {
+  id            String   @id @default(cuid())
+  storeId       String
+  store         Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  plan          String
+  amount        Float
+  receipt       String   @db.Text // رقم العملية أو صورة الإيصال
+  status        String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  createdAt     DateTime @default(now())
 }
