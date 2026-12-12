@@ -10,16 +10,29 @@ export default function AddProductForm() {
   const [error, setError] = useState('');
   const router = useRouter();
 
+  // دالة ضغط الصورة عشان السرعة
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        setError('حجم الصورة كبير جداً! يرجى اختيار صورة أقل من 2 ميجابايت.');
-        return;
-      }
-      setError('');
       const reader = new FileReader();
-      reader.onloadend = () => setImageBase64(reader.result as string);
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 600; // تصغير العرض لـ 600 بكسل
+          const scaleSize = MAX_WIDTH / img.width;
+          canvas.width = MAX_WIDTH;
+          canvas.height = img.height * scaleSize;
+
+          const ctx = canvas.getContext('2d');
+          ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+          
+          // ضغط الصورة بجودة 70% عشان تصير خفيفة جداً
+          const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+          setImageBase64(compressedBase64);
+        };
+        img.src = event.target?.result as string;
+      };
       reader.readAsDataURL(file);
     }
   };
@@ -64,11 +77,11 @@ export default function AddProductForm() {
         
         <div className="mb-3">
           <label className="block text-sm font-bold text-gray-700 mb-1">القسم (Category)</label>
-          <input type="text" placeholder="مثال: إلكترونيات، عطور، أزياء..." value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
+          <input type="text" placeholder="مثال: إلكترونيات" value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
         </div>
 
         <div className="mb-4">
-          <label className="block text-sm font-bold text-gray-700 mb-1">صورة المنتج (أقل من 2MB)</label>
+          <label className="block text-sm font-bold text-gray-700 mb-1">صورة المنتج (سيتم ضغطها أوتوماتيك)</label>
           <input type="file" accept="image/*" onChange={handleImageUpload} className="w-full p-2 border border-gray-200 rounded-lg text-sm bg-gray-50" />
           {imageBase64 && <img src={imageBase64} className="mt-2 h-20 w-20 object-cover rounded-lg border" alt="Preview" />}
         </div>
