@@ -55,7 +55,7 @@ export function Navbar({ storeName, storeSlug, logo, primaryColor }: { storeName
               <span style={{ backgroundColor: primaryColor || '#000' }} className="absolute -top-2 -right-2 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-white">{cartCount}</span>
             )}
           </Link>
-          <Link href="/login" target="_blank" className="hidden md:flex items-center gap-2 cursor-pointer hover:text-blue-600 transition font-bold text-sm">
+          <Link href="/${storeSlug}/track" target="_blank" className="hidden md:flex items-center gap-2 cursor-pointer hover:text-blue-600 transition font-bold text-sm">
             <User size={20} /> دخول
           </Link>
         </div>
