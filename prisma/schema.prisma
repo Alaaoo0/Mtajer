@@ -41,13 +41,17 @@ model Store {
 }
 
 model Section {
-  id        String   @id @default(cuid())
-  title     String
-  subtitle  String?
-  image     String?  @db.Text
-  storeId   String
-  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  id          String   @id @default(cuid())
+  type        String   @default("HERO") // HERO, FEATURES, GRID
+  title       String?
+  subtitle    String?
+  image       String?  @db.Text
+  buttonText  String?
+  buttonLink  String?
+  order       Int      @default(0) // عشان الترتيب
+  storeId     String
+  store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
 }
 
 model Product {

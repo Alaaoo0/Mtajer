@@ -8,11 +8,11 @@ export async function POST(req: Request) {
     const session = (await cookies()).get('session')?.value;
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const payload = await decrypt(session);
-    const { title, subtitle, image } = await req.json();
+    const data = await req.json();
     const store = await db.store.findUnique({ where: { ownerId: payload.id } });
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
 
-    const section = await db.section.create({ data: { title, subtitle, image, storeId: store.id } });
+    const section = await db.section.create({ data: { ...data, storeId: store.id } });
     return NextResponse.json(section);
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
