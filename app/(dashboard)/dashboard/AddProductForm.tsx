@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 
 export default function AddProductForm() {
   const [isOpen, setIsOpen] = useState(false);
-  const [formData, setFormData] = useState({ name: '', price: '', description: '' });
+  const [formData, setFormData] = useState({ name: '', price: '', description: '', category: 'عام' });
   const [imageBase64, setImageBase64] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -39,7 +39,7 @@ export default function AddProductForm() {
       if (!res.ok) throw new Error(data.error || 'حدث خطأ');
 
       setIsOpen(false);
-      setFormData({ name: '', price: '', description: '' });
+      setFormData({ name: '', price: '', description: '', category: 'عام' });
       setImageBase64('');
       router.refresh();
     } catch (err: any) {
@@ -62,6 +62,11 @@ export default function AddProductForm() {
         <input type="text" placeholder="اسم المنتج" required className="w-full p-3 border border-gray-200 rounded-lg mb-3 outline-none focus:border-blue-500" onChange={e => setFormData({...formData, name: e.target.value})} />
         <input type="number" placeholder="السعر (بالليرة)" required className="w-full p-3 border border-gray-200 rounded-lg mb-3 outline-none focus:border-blue-500" onChange={e => setFormData({...formData, price: e.target.value})} />
         
+        <div className="mb-3">
+          <label className="block text-sm font-bold text-gray-700 mb-1">القسم (Category)</label>
+          <input type="text" placeholder="مثال: إلكترونيات، عطور، أزياء..." value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
+        </div>
+
         <div className="mb-4">
           <label className="block text-sm font-bold text-gray-700 mb-1">صورة المنتج (أقل من 2MB)</label>
           <input type="file" accept="image/*" onChange={handleImageUpload} className="w-full p-2 border border-gray-200 rounded-lg text-sm bg-gray-50" />

@@ -9,13 +9,13 @@ export async function POST(req: Request) {
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const payload = await decrypt(session);
 
-    const { name, price, image, description } = await req.json();
+    const { name, price, image, description, category } = await req.json();
 
     const store = await db.store.findUnique({ where: { ownerId: payload.id } });
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
 
     const product = await db.product.create({
-      data: { name, price: parseFloat(price), image, description, storeId: store.id }
+      data: { name, price: parseFloat(price), image, description, category, storeId: store.id }
     });
     return NextResponse.json(product);
   } catch (error) {

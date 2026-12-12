@@ -1,32 +1,28 @@
 import { templateRegistry } from '@/templates/registry';
 import { db } from '@/lib/db';
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 
 export default async function StorePage({ 
   params,
   searchParams 
 }: { 
   params: Promise<{ storeSlug: string }>,
-  searchParams: Promise<{ q?: string }>
+  searchParams: Promise<{ q?: string, category?: string }>
 }) {
   const { storeSlug } = await params;
-  const { q } = await searchParams;
+  const { q, category } = await searchParams;
   const searchQuery = q || '';
 
   const storeData = await db.store.findUnique({
     where: { slug: storeSlug },
-    include: { 
-      products: searchQuery ? {
-        where: { name: { contains: searchQuery, mode: 'insensitive' } }
-      } : true 
-    }
+    include: { products: true }
   });
 
   if (!storeData) {
     return <div className="min-h-screen flex items-center justify-center text-2xl font-bold text-gray-500" dir="rtl">المتجر غير موجود (404)</div>;
   }
 
-  // التحقق من حالة المتجر
   if (!storeData.isActive) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 text-center p-4" dir="rtl">
@@ -37,25 +33,49 @@ export default async function StorePage({
     );
   }
 
-  const productsToShow = storeData.products.length > 0 ? storeData.products : (searchQuery ? [] : [
-    { id: "demo1", name: "منتج تجريبي 1", price: 100000, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&q=80", rating: 4.5, isNew: true },
-    { id: "demo2", name: "منتج تجريبي 2", price: 150000, image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80", rating: 4.8, isNew: false },
-  ]);
+  // استخراج الأقسام الفريدة
+  const categories = Array.from(new Set(storeData.products.map(p => p.category).filter(Boolean)));
+  
+  // فلترة المنتجات
+  let filteredProducts = storeData.products;
+  if (searchQuery) {
+    filteredProducts = filteredProducts.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()));
+  }
+  if (category) {
+    filteredProducts = filteredProducts.filter(p => p.category === category);
+  }
 
   const finalStoreData = {
     ...storeData,
-    products: productsToShow
+    products: filteredProducts
   };
 
   const SelectedTemplate = templateRegistry[storeData.templateId] || templateRegistry['classic'];
 
   return (
     <>
-      {searchQuery && (
-        <div className="bg-yellow-100 text-yellow-800 text-center py-2 text-sm font-bold" dir="rtl">
-          نتائج البحث عن: "{searchQuery}" ({productsToShow.length} منتج)
+      {/* شريط الأقسام */}
+      {categories.length > 0 && (
+        <div className="bg-white border-b py-4 sticky top-[73px] z-40 shadow-sm" dir="rtl">
+          <div className="container mx-auto px-4 flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+            <Link href={`/${storeSlug}`} className={`px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition ${!category && !searchQuery ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+              الكل
+            </Link>
+            {categories.map(c => (
+              <Link key={c} href={`/${storeSlug}?category=${c}`} className={`px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition ${category === c ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+                {c}
+              </Link>
+            ))}
+          </div>
         </div>
       )}
+
+      {searchQuery && (
+        <div className="bg-yellow-100 text-yellow-800 text-center py-2 text-sm font-bold" dir="rtl">
+          نتائج البحث عن: "{searchQuery}" ({filteredProducts.length} منتج)
+        </div>
+      )}
+      
       <SelectedTemplate storeData={finalStoreData} storeSlug={storeSlug} />
     </>
   );

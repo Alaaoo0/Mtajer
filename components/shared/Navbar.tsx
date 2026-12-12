@@ -1,12 +1,14 @@
 'use client';
-import { Search, ShoppingCart, User, Menu } from 'lucide-react';
+import { Search, ShoppingCart, User, Menu, Heart } from 'lucide-react';
 import { useCart } from './CartContext';
+import { useWishlist } from './WishlistContext';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 export function Navbar({ storeName, storeSlug, logo, primaryColor }: { storeName: string, storeSlug?: string, logo?: string, primaryColor?: string }) {
   const { cart } = useCart();
+  const { wishlist } = useWishlist();
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const [searchQuery, setSearchQuery] = useState('');
   const router = useRouter();
@@ -40,7 +42,13 @@ export function Navbar({ storeName, storeSlug, logo, primaryColor }: { storeName
           />
         </form>
 
-        <div className="flex items-center gap-6 text-gray-600">
+        <div className="flex items-center gap-5 text-gray-600">
+          <Link href={`/${storeSlug}/wishlist`} className="relative cursor-pointer hover:text-red-500 transition">
+            <Heart size={24} />
+            {wishlist.length > 0 && (
+              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">{wishlist.length}</span>
+            )}
+          </Link>
           <Link href={`/${storeSlug}/cart`} className="relative cursor-pointer hover:opacity-80 transition">
             <ShoppingCart size={24} />
             {cartCount > 0 && (

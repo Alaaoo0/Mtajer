@@ -1,4 +1,5 @@
 import { CartProvider } from '@/components/shared/CartContext';
+import { WishlistProvider } from '@/components/shared/WishlistContext';
 
 export default async function StoreLayout({
   children,
@@ -10,8 +11,10 @@ export default async function StoreLayout({
   const { storeSlug } = await params;
 
   return (
-    <CartProvider storeSlug={storeSlug}>
-      {children}
-    </CartProvider>
+    <WishlistProvider storeSlug={storeSlug}>
+      <CartProvider storeSlug={storeSlug}>
+        {children}
+      </CartProvider>
+    </WishlistProvider>
   );
 }
