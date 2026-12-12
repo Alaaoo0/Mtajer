@@ -25,6 +25,7 @@ model Store {
   templateId   String   @default("classic")
   logo         String?  @db.Text
   primaryColor String?  @default("#2563eb")
+  isActive     Boolean  @default(true) // جملة التجميد
   ownerId      String   @unique
   owner        User     @relation(fields: [ownerId], references: [id])
   products     Product[]
