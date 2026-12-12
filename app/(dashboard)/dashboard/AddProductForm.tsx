@@ -2,13 +2,24 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export default function AddProductForm() {
+export default function AddProductForm({ currentCount, limit, plan }: { currentCount: number, limit: number, plan: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [formData, setFormData] = useState({ name: '', price: '', description: '', category: 'عام' });
   const [imageBase64, setImageBase64] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const router = useRouter();
+
+  const isLimitReached = currentCount >= limit;
+
+  if (isLimitReached) {
+    return (
+      <div className="flex items-center gap-2">
+        <span className="text-xs text-red-500 font-bold">وصلت للحد الأقصى ({limit} منتجات)</span>
+        <a href="/pricing" className="bg-yellow-400 text-yellow-900 px-4 py-2 rounded-lg text-sm font-bold hover:bg-yellow-500 transition">ترقية الباقة</a>
+      </div>
+    );
+  }
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -18,15 +29,12 @@ export default function AddProductForm() {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 500; // صغرنا العرض لـ 500 بكسل
+          const MAX_WIDTH = 500;
           const scaleSize = MAX_WIDTH / img.width;
           canvas.width = MAX_WIDTH;
           canvas.height = img.height * scaleSize;
-
           const ctx = canvas.getContext('2d');
           ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
-          
-          // ضغط الصورة بصيغة WebP (أخف بكتير من JPG) وبجودة 60%
           const compressedBase64 = canvas.toDataURL('image/webp', 0.6);
           setImageBase64(compressedBase64);
         };
@@ -46,10 +54,9 @@ export default function AddProductForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...formData, image: imageBase64 || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80' })
       });
-      
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'حدث خطأ');
-
+      
       setIsOpen(false);
       setFormData({ name: '', price: '', description: '', category: 'عام' });
       setImageBase64('');
@@ -62,7 +69,7 @@ export default function AddProductForm() {
   };
 
   if (!isOpen) {
-    return <button onClick={() => setIsOpen(true)} className="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700">+ إضافة منتج</button>;
+    return <button onClick={() => setIsOpen(true)} className="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700">+ إضافة منتج ({currentCount}/{limit})</button>;
   }
 
   return (
@@ -80,7 +87,7 @@ export default function AddProductForm() {
         </div>
 
         <div className="mb-4">
-          <label className="block text-sm font-bold text-gray-700 mb-1">صورة المنتج (سيتم ضغطها أوتوماتيك)</label>
+          <label className="block text-sm font-bold text-gray-700 mb-1">صورة المنتج (سيتم ضغطها)</label>
           <input type="file" accept="image/*" onChange={handleImageUpload} className="w-full p-2 border border-gray-200 rounded-lg text-sm bg-gray-50" />
           {imageBase64 && <img src={imageBase64} className="mt-2 h-20 w-20 object-cover rounded-lg border" alt="Preview" />}
         </div>

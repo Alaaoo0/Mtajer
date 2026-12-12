@@ -13,6 +13,17 @@ export async function POST(req: Request) {
     const store = await db.store.findUnique({ where: { ownerId: payload.id } });
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
 
+    // فحص حدود الباقة للكوبونات
+    const limits = { FREE: 1, PRO: 10, BUSINESS: 999999 };
+    const currentLimit = limits[store.plan as keyof typeof limits] || 1;
+    const couponCount = await db.coupon.count({ where: { storeId: store.id } });
+
+    if (couponCount >= currentLimit) {
+      return NextResponse.json({ 
+        error: `وصلت للحد الأقصى (${currentLimit} كوبون) في باقة ${store.plan}. يرجى الترقية!` 
+      }, { status: 403 });
+    }
+
     const coupon = await db.coupon.create({
       data: { code: code.toUpperCase(), discount: parseInt(discount), storeId: store.id }
     });

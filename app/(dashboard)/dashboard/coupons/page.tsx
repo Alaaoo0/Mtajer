@@ -16,5 +16,5 @@ export default async function CouponsPage() {
 
   if (!store) return <div className="p-10 text-center text-red-500">المتجر غير موجود</div>;
 
-  return <CouponManager coupons={store.coupons} />;
+  return <CouponManager coupons={store.coupons} plan={store.plan} />;
 }

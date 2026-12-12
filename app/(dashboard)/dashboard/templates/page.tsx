@@ -12,5 +12,5 @@ export default async function TemplatesPage() {
   const store = await db.store.findUnique({ where: { ownerId: payload.id } });
   if (!store) return <div className="p-10 text-center text-red-500">المتجر غير موجود</div>;
 
-  return <TemplateGallery currentTemplateId={store.templateId} />;
+  return <TemplateGallery currentTemplateId={store.templateId} plan={store.plan} />;
 }

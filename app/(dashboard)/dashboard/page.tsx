@@ -118,7 +118,7 @@ export default async function MerchantDashboard() {
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-xl font-bold text-gray-800">أحدث المنتجات</h3>
-              <AddProductForm />
+              <AddProductForm currentCount={store.products.length} limit={store.plan === "FREE" ? 10 : store.plan === "PRO" ? 100 : 999999} plan={store.plan} />
             </div>
             {store.products.length === 0 ? (
               <p className="text-gray-500 text-center py-6">لا توجد منتجات.</p>

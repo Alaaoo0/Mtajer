@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { cookies } from 'next/headers';
 import { decrypt } from '@/lib/auth';
-import { revalidatePath } from 'next/cache'; // استيراد أداة تحديث الكاش
+import { revalidatePath } from 'next/cache';
 
 export async function POST(req: Request) {
   try {
@@ -15,15 +15,24 @@ export async function POST(req: Request) {
     const store = await db.store.findUnique({ where: { ownerId: payload.id } });
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
 
+    // فحص حدود الباقة
+    const limits = { FREE: 10, PRO: 100, BUSINESS: 999999 };
+    const currentLimit = limits[store.plan as keyof typeof limits] || 10;
+    const productCount = await db.product.count({ where: { storeId: store.id } });
+
+    if (productCount >= currentLimit) {
+      return NextResponse.json({ 
+        error: `لقد وصلت للحد الأقصى (${currentLimit} منتج) في باقة ${store.plan}. يرجى ترقية الباقة لإضافة المزيد!` 
+      }, { status: 403 });
+    }
+
     const product = await db.product.create({
       data: { name, price: parseFloat(price), image, description, category, storeId: store.id }
     });
 
-    // تحديث الكاش فوراً للمتجر عشان المنتج والقسم يبينوا من أول ضربة
     revalidatePath(`/${store.slug}`);
-    
     return NextResponse.json(product);
-  } catch (error) {
-    return NextResponse.json({ error: 'Error creating product' }, { status: 500 });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
