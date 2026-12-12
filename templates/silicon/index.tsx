@@ -1,4 +1,3 @@
-import { Footer } from '@/components/shared/Footer';
 import { ProductCard } from '@/components/shared/ProductCard';
 
 export default function SiliconTemplate({ storeData, storeSlug }: { storeData: any, storeSlug: string }) {
@@ -15,7 +14,6 @@ export default function SiliconTemplate({ storeData, storeSlug }: { storeData: a
           </div>
         </div>
       </main>
-      <Footer storeName={storeData.name} />
     </div>
   );
 }

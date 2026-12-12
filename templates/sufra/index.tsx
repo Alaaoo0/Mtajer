@@ -1,4 +1,3 @@
-import { Footer } from '@/components/shared/Footer';
 import { ProductCard } from '@/components/shared/ProductCard';
 import { Utensils, Clock, MapPin } from 'lucide-react';
 
@@ -40,7 +39,6 @@ export default function SufraTemplate({ storeData, storeSlug }: { storeData: any
           </div>
         </div>
       </main>
-      <Footer storeName={storeData.name} />
     </div>
   );
 }

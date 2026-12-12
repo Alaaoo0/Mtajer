@@ -1,4 +1,3 @@
-import { Footer } from '@/components/shared/Footer';
 import { ProductCard } from '@/components/shared/ProductCard';
 import { Sparkles } from 'lucide-react';
 
@@ -42,7 +41,6 @@ export default function BazariaTemplate({ storeData, storeSlug }: { storeData: a
           </div>
         </div>
       </main>
-      <Footer storeName={storeData.name} />
     </div>
   );
 }

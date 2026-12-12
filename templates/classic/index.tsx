@@ -1,16 +1,14 @@
-import { Footer } from '@/components/shared/Footer';
 import { ProductCard } from '@/components/shared/ProductCard';
 import { ArrowLeft, Truck, Leaf } from 'lucide-react';
-import Link from 'next/link';
 
 export default function ClassicTemplate({ storeData, storeSlug }: { storeData: any, storeSlug: string }) {
   const color = storeData.primaryColor || '#16a34a';
   const sections = storeData.sections || [];
 
   return (
-    <div className="min-h-screen flex flex-col font-sans">
-      <main className="flex-grow">
-        {/* البانرات الديناميكية */}
+    <div className="flex flex-col font-sans">
+      <div className="flex-grow">
+        {/* البانرات */}
         {sections.length > 0 ? sections.map((sec: any) => (
           <div key={sec.id} className="container mx-auto px-4 py-6">
             <div className="relative rounded-3xl overflow-hidden h-64 md:h-80 shadow-lg group">
@@ -37,21 +35,13 @@ export default function ClassicTemplate({ storeData, storeSlug }: { storeData: a
 
         {/* المنتجات */}
         <div className="container mx-auto px-4 py-12">
-          <div className="flex justify-between items-center mb-8" dir="rtl">
-            <h2 className="text-2xl font-black text-gray-900 flex items-center gap-2">
-              <div className="grid grid-cols-2 gap-0.5 text-green-600"><div className="w-2 h-2 bg-green-600 rounded-sm"></div><div className="w-2 h-2 bg-green-600 rounded-sm"></div><div className="w-2 h-2 bg-green-600 rounded-sm"></div><div className="w-2 h-2 bg-green-600 rounded-sm"></div></div>
-              المنتجات ({storeData.products.length})
-            </h2>
-          </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-5">
             {storeData.products.map((product: any) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         </div>
-      </main>
-      <Footer storeName={storeData.name} />
+      </div>
     </div>
   );
 }

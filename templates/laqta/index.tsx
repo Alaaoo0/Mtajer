@@ -1,4 +1,3 @@
-import { Footer } from '@/components/shared/Footer';
 import { ProductCard } from '@/components/shared/ProductCard';
 
 export default function LaqtaTemplate({ storeData, storeSlug }: { storeData: any, storeSlug: string }) {
@@ -15,7 +14,6 @@ export default function LaqtaTemplate({ storeData, storeSlug }: { storeData: any
           </div>
         </div>
       </main>
-      <Footer storeName={storeData.name} />
     </div>
   );
 }

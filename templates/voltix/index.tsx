@@ -1,4 +1,3 @@
-import { Footer } from '@/components/shared/Footer';
 import { ProductCard } from '@/components/shared/ProductCard';
 import { Zap, Cpu, MonitorSmartphone } from 'lucide-react';
 
@@ -39,7 +38,6 @@ export default function VoltixTemplate({ storeData, storeSlug }: { storeData: an
           </div>
         </div>
       </main>
-      <Footer storeName={storeData.name} />
     </div>
   );
 }

@@ -72,14 +72,12 @@ export default function StoreClient({ initialStoreData, storeSlug }: { initialSt
         </div>
       )}
 
-      {/* القالب (بدون Navbar جواه) */}
-      <div className="bg-[#f8fafc] min-h-screen">
-        <SelectedTemplate storeData={{ ...initialStoreData, products: displayedProducts }} storeSlug={storeSlug} />
-      </div>
+      {/* القالب */}
+      <SelectedTemplate storeData={{ ...initialStoreData, products: displayedProducts }} storeSlug={storeSlug} />
 
       {/* زر تحميل المزيد */}
       {visibleCount < filteredProducts.length && (
-        <div className="container mx-auto px-4 py-10 text-center bg-[#f8fafc]" dir="rtl">
+        <div className="container mx-auto px-4 py-10 text-center" dir="rtl">
           <button 
             onClick={() => setVisibleCount((prev) => prev + 12)} 
             className="bg-white border-2 border-gray-900 text-gray-900 px-10 py-3 rounded-xl font-extrabold text-lg hover:bg-gray-900 hover:text-white transition shadow-lg inline-flex items-center gap-2"
