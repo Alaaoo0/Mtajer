@@ -1,10 +1,9 @@
-import { useEffect } from 'react';
 'use client';
+import { useState, useEffect } from 'react';
 import { useCart } from '@/components/shared/CartContext';
 import { Trash2, ArrowRight, ShieldCheck, Banknote, CreditCard } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
 import SuccessModal from '@/components/shared/SuccessModal';
 
 export default function CartPageClient({ storeSlug, primaryColor, paymentDetails, shippingRates, storePhone }: { storeSlug: string, primaryColor: string, paymentDetails: string, shippingRates: string, storePhone: string }) {
@@ -90,7 +89,6 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
               
-              {/* المنتجات وبيانات الشحن */}
               <div className="md:col-span-2 space-y-4 md:space-y-6">
                 <div className="bg-white p-4 md:p-6 rounded-xl shadow-sm">
                   <h3 className="text-lg md:text-xl font-bold mb-3 md:mb-4 border-b pb-3 md:pb-4">المنتجات</h3>
@@ -153,7 +151,6 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
                 </div>
               </div>
 
-              {/* ملخص الطلب */}
               <div className="bg-white p-4 md:p-6 rounded-xl shadow-sm h-fit">
                 <h3 className="text-lg md:text-xl font-bold text-gray-800 mb-3 md:mb-4 border-b pb-3 md:pb-4">ملخص الطلب</h3>
                 
