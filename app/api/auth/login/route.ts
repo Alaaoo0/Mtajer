@@ -14,6 +14,11 @@ export async function POST(req: Request) {
     const validPassword = await bcrypt.compare(password, user.password);
     if (!validPassword) return NextResponse.json({ error: 'بيانات الدخول غير صحيحة' }, { status: 401 });
 
+    // 🛑 منع الدخول إذا كان الحساب غير مفعل
+    if (!user.isVerified) {
+      return NextResponse.json({ error: 'يرجى تفعيل حسابك أولاً عبر كود الواتساب' }, { status: 403 });
+    }
+
     const token = await encrypt({ id: user.id, role: user.role, name: user.name });
 
     (await cookies()).set('session', token, {

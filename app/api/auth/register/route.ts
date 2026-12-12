@@ -17,30 +17,17 @@ export async function POST(req: Request) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const slug = storeName.toLowerCase().replace(/\s+/g, '-') + '-' + Math.floor(Math.random() * 1000);
-    
-    // توليد كود تفعيل عشوائي (6 أرقام)
     const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
 
     await db.user.create({
       data: {
-        name,
-        email,
-        phone,
-        password: hashedPassword,
-        isVerified: false,
-        otpCode: otpCode,
-        store: {
-          create: { name: storeName, slug: slug, isActive: false, plan: 'FREE' }
-        }
+        name, email, phone, password: hashedPassword, isVerified: false, otpCode: otpCode,
+        store: { create: { name: storeName, slug: slug, isActive: false, plan: 'FREE' } }
       }
     });
 
-    // ⚠️ هنا يتم إرسال الكود عبر الواتساب. حالياً بنطبعه بالطرفية للتجربة.
-    console.log(`\n========================================`);
-    console.log(`📱 كود التفعيل للتاجر ${name} (${phone}) هو: ${otpCode}`);
-    console.log(`========================================\n`);
-
-    return NextResponse.json({ message: 'تم إنشاء الحساب، يرجى تفعيل الكود من الواتساب', email }, { status: 201 });
+    // بنرجع الكود بالـ response عشان يطلع بالـ alert (للتجربة)
+    return NextResponse.json({ message: 'تم إنشاء الحساب', email, debugOtp: otpCode }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

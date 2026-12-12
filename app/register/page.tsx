@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ShieldCheck, ArrowRight } from 'lucide-react';
 
 export default function RegisterPage() {
-  const [step, setStep] = useState(1); // 1 = بيانات, 2 = كود التفعيل
+  const [step, setStep] = useState(1); 
   const [formData, setFormData] = useState({ name: '', email: '', password: '', storeName: '', phone: '' });
   const [otpCode, setOtpCode] = useState('');
   const [error, setError] = useState('');
@@ -26,7 +26,11 @@ export default function RegisterPage() {
       const data = await res.json();
       
       if (res.ok) {
-        setStep(2); // ننتقل لشاشة الكود
+        // نطلع الكود للمستخدم عشان يجرب (لأنه ما في واتساب API لسا)
+        if (data.debugOtp) {
+          alert(`⚠️ للتجربة فقط: كود التفعيل هو ${data.debugOtp}\n(في النسخة النهائية بيوصل عالواتساب)`);
+        }
+        setStep(2); 
       } else {
         setError(data.error);
       }
@@ -80,7 +84,7 @@ export default function RegisterPage() {
               <input type="password" placeholder="كلمة المرور" required className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" onChange={e => setFormData({...formData, password: e.target.value})} />
               
               <button type="submit" disabled={loading} className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition disabled:opacity-50 flex justify-center items-center gap-2">
-                {loading ? 'جاري إنشاء الحساب...' : 'إنشاء الحساب <ArrowRight size={20}/>'}
+                {loading ? 'جاري إنشاء الحساب...' : <><span>إنشاء الحساب</span> <ArrowRight size={20}/></>}
               </button>
             </form>
           </>
@@ -90,14 +94,14 @@ export default function RegisterPage() {
               <ShieldCheck size={40} />
             </div>
             <h2 className="text-2xl font-extrabold text-center text-gray-800 mb-2">تفعيل الحساب</h2>
-            <p className="text-center text-gray-500 mb-6 text-sm">أدخل كود التفعيل المكون من 6 أرقام الذي تم إرساله إلى واتساب رقمك <span className="font-bold text-gray-800">{formData.phone}</span></p>
+            <p className="text-center text-gray-500 mb-6 text-sm">أدخل كود التفعيل المكون من 6 أرقام</p>
             
             {error && <p className="text-red-500 text-center mb-4 bg-red-50 p-2 rounded text-sm">{error}</p>}
             
             <form onSubmit={handleVerify} className="space-y-4">
               <input 
                 type="text" 
-                placeholder="أدخل الكود هنا (مثال: 123456)" 
+                placeholder="أدخل الكود هنا" 
                 required 
                 maxLength={6}
                 value={otpCode}
