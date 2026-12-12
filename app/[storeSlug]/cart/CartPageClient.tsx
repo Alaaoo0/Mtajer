@@ -4,6 +4,7 @@ import { Trash2, ArrowRight, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import SuccessModal from '@/components/shared/SuccessModal';
 
 export default function CartPageClient({ storeSlug, primaryColor }: { storeSlug: string, primaryColor: string }) {
   const { cart, removeFromCart, total, clearCart } = useCart();
@@ -11,6 +12,7 @@ export default function CartPageClient({ storeSlug, primaryColor }: { storeSlug:
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({ name: '', phone: '', address: '' });
   const [error, setError] = useState('');
+  const [showSuccess, setShowSuccess] = useState(false); // حالة النافذة
 
   const handleCheckout = async () => {
     if (cart.length === 0) return;
@@ -30,7 +32,7 @@ export default function CartPageClient({ storeSlug, primaryColor }: { storeSlug:
 
       if (res.ok) {
         clearCart();
-        router.push(`/${storeSlug}/success`); // التوجه لصفحة النجاح
+        setShowSuccess(true); // فتح النافذة الحلوة بدل الـ alert
       } else {
         const data = await res.json();
         throw new Error(data.error || 'حدث خطأ أثناء إتمام الطلب.');
@@ -43,72 +45,82 @@ export default function CartPageClient({ storeSlug, primaryColor }: { storeSlug:
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 font-sans" dir="rtl">
-      <div className="container mx-auto px-4 max-w-5xl">
-        <h1 className="text-3xl font-extrabold text-gray-900 mb-8">سلة المشتريات</h1>
-        
-        {cart.length === 0 ? (
-          <div className="bg-white p-10 rounded-2xl shadow-sm text-center">
-            <p className="text-gray-500 text-xl mb-6">السلة فاضية!</p>
-            <Link href={`/${storeSlug}`} style={{ backgroundColor: primaryColor }} className="text-white px-8 py-3 rounded-lg font-bold hover:opacity-90 transition inline-flex items-center gap-2">
-              <ArrowRight size={20} /> تصفح المنتجات
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="md:col-span-2 space-y-6">
-              <div className="bg-white p-6 rounded-xl shadow-sm">
-                <h3 className="text-xl font-bold mb-4 border-b pb-4">المنتجات</h3>
-                <div className="space-y-4">
-                  {cart.map((item) => (
-                    <div key={item.id} className="flex items-center gap-4 border-b pb-4 last:border-0 last:pb-0">
-                      <img src={item.image} alt={item.name} className="w-20 h-20 object-cover rounded-lg" />
-                      <div className="flex-1">
-                        <h4 className="font-bold text-gray-800">{item.name}</h4>
-                        <p className="font-bold" style={{ color: primaryColor }}>{item.price.toLocaleString()} ل.ل</p>
-                        <p className="text-sm text-gray-500">الكمية: {item.quantity}</p>
+    <>
+      <div className="min-h-screen bg-gray-50 py-12 font-sans" dir="rtl">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <h1 className="text-3xl font-extrabold text-gray-900 mb-8">سلة المشتريات</h1>
+          
+          {cart.length === 0 ? (
+            <div className="bg-white p-10 rounded-2xl shadow-sm text-center">
+              <p className="text-gray-500 text-xl mb-6">السلة فاضية!</p>
+              <Link href={`/${storeSlug}`} style={{ backgroundColor: primaryColor }} className="text-white px-8 py-3 rounded-lg font-bold hover:opacity-90 transition inline-flex items-center gap-2">
+                <ArrowRight size={20} /> تصفح المنتجات
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="md:col-span-2 space-y-6">
+                <div className="bg-white p-6 rounded-xl shadow-sm">
+                  <h3 className="text-xl font-bold mb-4 border-b pb-4">المنتجات</h3>
+                  <div className="space-y-4">
+                    {cart.map((item) => (
+                      <div key={item.id} className="flex items-center gap-4 border-b pb-4 last:border-0 last:pb-0">
+                        <img src={item.image} alt={item.name} className="w-20 h-20 object-cover rounded-lg" />
+                        <div className="flex-1">
+                          <h4 className="font-bold text-gray-800">{item.name}</h4>
+                          <p className="font-bold" style={{ color: primaryColor }}>{item.price.toLocaleString()} ل.ل</p>
+                          <p className="text-sm text-gray-500">الكمية: {item.quantity}</p>
+                        </div>
+                        <button onClick={() => removeFromCart(item.id)} className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition">
+                          <Trash2 size={20} />
+                        </button>
                       </div>
-                      <button onClick={() => removeFromCart(item.id)} className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition">
-                        <Trash2 size={20} />
-                      </button>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
+                </div>
+
+                <div className="bg-white p-6 rounded-xl shadow-sm">
+                  <h3 className="text-xl font-bold mb-4 border-b pb-4">بيانات الشحن</h3>
+                  {error && <p className="text-red-500 font-bold mb-4 bg-red-50 p-2 rounded">{error}</p>}
+                  <div className="space-y-4">
+                    <input type="text" placeholder="الاسم الكامل" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-gray-400" />
+                    <input type="text" placeholder="رقم الهاتف" required value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-gray-400" />
+                    <textarea placeholder="العنوان بالتفصيل" required rows={2} value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-gray-400"></textarea>
+                  </div>
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-xl shadow-sm">
-                <h3 className="text-xl font-bold mb-4 border-b pb-4">بيانات الشحن</h3>
-                {error && <p className="text-red-500 font-bold mb-4">{error}</p>}
-                <div className="space-y-4">
-                  <input type="text" placeholder="الاسم الكامل" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-gray-400" />
-                  <input type="text" placeholder="رقم الهاتف" required value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-gray-400" />
-                  <textarea placeholder="العنوان بالتفصيل" required rows={2} value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-gray-400"></textarea>
+              <div className="bg-white p-6 rounded-xl shadow-sm h-fit">
+                <h3 className="text-xl font-bold text-gray-800 mb-4 border-b pb-4">ملخص الطلب</h3>
+                
+                <div className="flex justify-between mb-4 text-gray-600">
+                  <span>المجموع الفرعي</span>
+                  <span>{total.toLocaleString()} ل.ل</span>
                 </div>
+                <div className="flex justify-between mb-6 text-gray-600">
+                  <span>التوصيل</span>
+                  <span>يحدد لاحقاً</span>
+                </div>
+                <div className="flex justify-between font-extrabold text-xl text-gray-900 mb-6 border-t pt-4">
+                  <span>الإجمالي</span>
+                  <span>{total.toLocaleString()} ل.ل</span>
+                </div>
+                <button onClick={handleCheckout} disabled={isLoading} style={{ backgroundColor: primaryColor }} className="w-full text-white py-4 rounded-xl font-bold text-lg hover:opacity-90 transition disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg">
+                  {isLoading ? 'جاري إتمام الطلب...' : <><ShieldCheck size={20} /> تأكيد الطلب</>}
+                </button>
               </div>
             </div>
-
-            <div className="bg-white p-6 rounded-xl shadow-sm h-fit">
-              <h3 className="text-xl font-bold text-gray-800 mb-4 border-b pb-4">ملخص الطلب</h3>
-              
-              <div className="flex justify-between mb-4 text-gray-600">
-                <span>المجموع الفرعي</span>
-                <span>{total.toLocaleString()} ل.ل</span>
-              </div>
-              <div className="flex justify-between mb-6 text-gray-600">
-                <span>التوصيل</span>
-                <span>يحدد لاحقاً</span>
-              </div>
-              <div className="flex justify-between font-extrabold text-xl text-gray-900 mb-6 border-t pt-4">
-                <span>الإجمالي</span>
-                <span>{total.toLocaleString()} ل.ل</span>
-              </div>
-              <button onClick={handleCheckout} disabled={isLoading} style={{ backgroundColor: primaryColor }} className="w-full text-white py-4 rounded-xl font-bold text-lg hover:opacity-90 transition disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg">
-                {isLoading ? 'جاري إتمام الطلب...' : <><ShieldCheck size={20} /> تأكيد الطلب</>}
-              </button>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
-    </div>
+
+      {/* النافذة المنبثقة */}
+      <SuccessModal 
+        isOpen={showSuccess} 
+        onClose={() => setShowSuccess(false)} 
+        storeSlug={storeSlug} 
+        primaryColor={primaryColor} 
+      />
+    </>
   );
 }
