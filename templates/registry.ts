@@ -15,10 +15,11 @@ import Qirat from './qirat';
 import Silicon from './silicon';
 import RuknAlmanzil from './rukn-almanzil';
 import Artwall from './artwall';
+import Nadra from './nadra';
 
 export const templateRegistry: Record<string, any> = {
   classic: Classic, bazaria: Bazaria, voltix: Voltix, abaq: Abaq, sufra: Sufra,
   flora: Flora, fareeda: Fareeda, dukkana: Dukkana, laqta: Laqta, farfoosha: Farfoosha,
   nabd: Nabd, rufoof: Rufoof, watheer: Watheer, qirat: Qirat, silicon: Silicon,
-  'rukn-almanzil': RuknAlmanzil, artwall: Artwall,
+  'rukn-almanzil': RuknAlmanzil, artwall: Artwall, nadra: Nadra,
 };
