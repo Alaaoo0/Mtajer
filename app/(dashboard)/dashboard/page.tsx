@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Package, ShoppingCart, Settings, ExternalLink, BarChart2, Tag, DollarSign, Clock, LayoutTemplate, Layers } from 'lucide-react';
+import { Package, ShoppingCart, Settings, ExternalLink, BarChart2, Tag, DollarSign, Clock, LayoutTemplate, Layers, Lock } from 'lucide-react';
 import { cookies } from 'next/headers';
 import { decrypt } from '@/lib/auth';
 import { db } from '@/lib/db';
