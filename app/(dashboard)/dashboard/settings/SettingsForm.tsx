@@ -1,0 +1,72 @@
+'use client';
+import { useState } from 'react';
+import { Save, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
+export default function SettingsForm({ store }: { store: any }) {
+  const [formData, setFormData] = useState({
+    name: store.name,
+    description: store.description || '',
+    templateId: store.templateId
+  });
+  const [saved, setSaved] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+
+  const handleSave = async (e: any) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const res = await fetch('/api/store/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+      if (res.ok) {
+        setSaved(true);
+        setTimeout(() => setSaved(false), 3000);
+        router.refresh();
+      }
+    } catch (e) {
+      alert('حدث خطأ');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="p-10 font-sans" dir="rtl">
+      <div className="flex justify-between items-center mb-8">
+        <h2 className="text-3xl font-bold text-gray-800">إعدادات المتجر</h2>
+        <Link href="/dashboard" className="text-blue-600 flex items-center gap-2 font-bold hover:underline"><ArrowRight size={18} /> العودة للمنتجات</Link>
+      </div>
+      
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 max-w-2xl">
+        <form onSubmit={handleSave} className="space-y-6">
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-2">اسم المتجر</label>
+            <input type="text" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" required />
+          </div>
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-2">وصف المتجر</label>
+            <textarea rows={3} value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-2">القالب (Template)</label>
+            <select value={formData.templateId} onChange={e => setFormData({...formData, templateId: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+              <option value="classic">الكلاسيكي (Classic)</option>
+              <option value="bazaria">بازاريا (Bazaria)</option>
+              <option value="voltix">فولتكس (Voltix)</option>
+              <option value="abaq">عبق (Abaq)</option>
+            </select>
+          </div>
+          <button type="submit" disabled={loading} className="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-blue-700 flex items-center gap-2 transition disabled:opacity-50">
+            <Save size={20} /> {loading ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+          </button>
+          {saved && <p className="text-green-600 font-bold text-sm mt-2">تم حفظ الإعدادات بنجاح!</p>}
+        </form>
+      </div>
+    </div>
+  );
+}

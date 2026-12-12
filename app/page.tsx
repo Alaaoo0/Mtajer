@@ -1,69 +1,54 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { Store, Zap, CheckCircle, ArrowRight } from 'lucide-react';
 
-export default function Home() {
+export default function SaaSLanding() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-slate-50 font-sans" dir="rtl">
+      {/* Navbar */}
+      <nav className="flex justify-between items-center p-6 border-b border-gray-200 bg-white max-w-7xl mx-auto">
+        <h1 className="text-3xl font-extrabold text-blue-600 tracking-tight">متاجر | Mtajer</h1>
+        <div className="flex gap-4">
+          <Link href="/login" className="text-gray-600 font-bold hover:text-blue-600 py-2 transition">تسجيل الدخول</Link>
+          <Link href="/register" className="bg-blue-600 text-white px-8 py-2 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-200">ابدأ الآن مجاناً</Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </nav>
+
+      {/* Hero */}
+      <header className="text-center py-32 px-4 bg-gradient-to-b from-white to-slate-50">
+        <span className="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-sm font-bold mb-6 inline-block">المنصة الأولى عربياً</span>
+        <h2 className="text-5xl md:text-7xl font-extrabold text-gray-900 mb-6 leading-tight">أنشئ متجرك الإلكتروني <br/><span className="text-blue-600">في دقائق معدودة</span></h2>
+        <p className="text-xl text-gray-500 mb-10 max-w-2xl mx-auto leading-relaxed">منصة متاجر المتكاملة تمنحك 18 قالب احترافي جاهز، دفع إلكتروني، وإدارة كاملة لمخزونك بدون أي خبرة برمجية.</p>
+        <div className="flex justify-center gap-4">
+          <Link href="/register" className="bg-blue-600 text-white px-10 py-4 rounded-xl font-bold text-lg hover:bg-blue-700 transition shadow-xl shadow-blue-200 flex items-center gap-2">
+            جرب المنصة مجاناً <ArrowRight size={20} />
+          </Link>
         </div>
-      </main>
+      </header>
+
+      {/* Features */}
+      <section className="py-24 max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+        <div className="p-8 bg-white border border-gray-100 rounded-3xl shadow-sm hover:shadow-xl transition">
+          <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <Store size={32} />
+          </div>
+          <h3 className="text-2xl font-bold mb-3 text-gray-800">متجرك الخاص</h3>
+          <p className="text-gray-500 leading-relaxed">احصل على رابط خاص لمتجرك، وأضف منتجاتك وابدأ البيع فوراً.</p>
+        </div>
+        <div className="p-8 bg-white border border-gray-100 rounded-3xl shadow-sm hover:shadow-xl transition">
+          <div className="w-16 h-16 bg-yellow-50 text-yellow-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <Zap size={32} />
+          </div>
+          <h3 className="text-2xl font-bold mb-3 text-gray-800">أداء فائق السرعة</h3>
+          <p className="text-gray-500 leading-relaxed">تقنية Next.js تضمن لك متجراً سريعاً جداً ومتوافقاً 100% مع محركات البحث.</p>
+        </div>
+        <div className="p-8 bg-white border border-gray-100 rounded-3xl shadow-sm hover:shadow-xl transition">
+          <div className="w-16 h-16 bg-green-50 text-green-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <CheckCircle size={32} />
+          </div>
+          <h3 className="text-2xl font-bold mb-3 text-gray-800">18 قالب جاهز</h3>
+          <p className="text-gray-500 leading-relaxed">اختر من بين 18 قالباً لجميع المجالات (أزياء، إلكترونيات، عطور، وغيرها).</p>
+        </div>
+      </section>
     </div>
   );
 }

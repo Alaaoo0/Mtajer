@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("MERCHANT")
+  store     Store?
+  createdAt DateTime @default(now())
+}
+
+model Store {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  description  String?  @default("أفضل تشكيلة عصرية بأسعار تنافسية")
+  templateId   String   @default("classic")
+  ownerId      String   @unique
+  owner        User     @relation(fields: [ownerId], references: [id])
+  products     Product[]
+  orders       Order[]
+  coupons      Coupon[]
+  plan         String   @default("FREE")
+  createdAt    DateTime @default(now())
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  price       Float
+  image       String
+  storeId     String
+  store       Store    @relation(fields: [storeId], references: [id])
+  orderItems  OrderItem[]
+  reviews     Review[]
+  createdAt   DateTime @default(now())
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  storeId         String
+  store           Store       @relation(fields: [storeId], references: [id])
+  total           Float
+  status          String      @default("PENDING")
+  customerName    String      @default("")
+  customerPhone   String      @default("")
+  customerAddress String      @default("")
+  createdAt       DateTime    @default(now())
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float
+}
+
+model Coupon {
+  id        String   @id @default(cuid())
+  code      String
+  discount  Int      
+  isActive  Boolean  @default(true)
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+}
