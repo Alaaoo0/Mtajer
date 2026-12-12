@@ -13,13 +13,16 @@ export async function POST(req: Request) {
     const store = await db.store.findUnique({ where: { ownerId: payload.id } });
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
 
-    // إذا كانت الباقة مجانية (FREE)، نفعلها فوراً بدون طلب دفع
+    // إذا كانت الباقة مجانية (FREE)، نفعلها لمدة 14 يوم تجربة
     if (plan === 'FREE') {
+      const trialDate = new Date();
+      trialDate.setDate(trialDate.getDate() + 14); // +14 يوم
+
       await db.store.update({
         where: { id: store.id },
-        data: { plan: 'FREE', isActive: true }
+        data: { plan: 'FREE', isActive: true, planExpiresAt: trialDate }
       });
-      return NextResponse.json({ success: true, message: 'تم تفعيل الباقة المجانية' });
+      return NextResponse.json({ success: true, message: 'تم تفعيل التجربة المجانية لمدة 14 يوم' });
     }
 
     // إذا كانت الباقة مدفوعة، ننشئ طلب دفع

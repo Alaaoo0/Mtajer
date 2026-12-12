@@ -17,38 +17,23 @@ export async function POST(req: Request) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const slug = storeName.toLowerCase().replace(/\s+/g, '-') + '-' + Math.floor(Math.random() * 1000);
-    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
-
+    
+    // بنخلي الحساب مفعل أوتوماتيك (لأنه الواتساب لسا ما مربوط)
     await db.user.create({
       data: {
-        name, email, phone, password: hashedPassword, isVerified: false, otpCode: otpCode,
-        store: { create: { name: storeName, slug: slug, isActive: false, plan: 'FREE' } }
+        name,
+        email,
+        phone,
+        password: hashedPassword,
+        isVerified: true, // <--- هون التعديل
+        otpCode: null,
+        store: {
+          create: { name: storeName, slug: slug, isActive: false, plan: 'FREE' }
+        }
       }
     });
 
-    // 🟢 هنا كود إرسال الواتساب الحقيقي (بس بدك تحط الـ Token تبعك)
-    /*
-    const instanceId = process.env.ULTRAMSG_INSTANCE_ID;
-    const token = process.env.ULTRAMSG_TOKEN;
-    
-    if (instanceId && token) {
-      await fetch(`https://api.ultramsg.com/${instanceId}/messages/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          token: token,
-          to: phone,
-          body: `مرحباً ${name}، كود تفعيل حسابك في Mtajer هو: ${otpCode}`
-        })
-      });
-    }
-    */
-
-    return NextResponse.json({ 
-      message: 'تم إنشاء الحساب', 
-      email, 
-      debugOtp: otpCode // بنرجعه عشان نعرضه بالصندوق الأصفر (لحد ما نربط الواتساب)
-    }, { status: 201 });
+    return NextResponse.json({ message: 'تم إنشاء الحساب بنجاح', email }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
