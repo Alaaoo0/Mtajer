@@ -26,8 +26,29 @@ export async function POST(req: Request) {
       }
     });
 
-    // بنرجع الكود بالـ response عشان يطلع بالـ alert (للتجربة)
-    return NextResponse.json({ message: 'تم إنشاء الحساب', email, debugOtp: otpCode }, { status: 201 });
+    // 🟢 هنا كود إرسال الواتساب الحقيقي (بس بدك تحط الـ Token تبعك)
+    /*
+    const instanceId = process.env.ULTRAMSG_INSTANCE_ID;
+    const token = process.env.ULTRAMSG_TOKEN;
+    
+    if (instanceId && token) {
+      await fetch(`https://api.ultramsg.com/${instanceId}/messages/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: token,
+          to: phone,
+          body: `مرحباً ${name}، كود تفعيل حسابك في Mtajer هو: ${otpCode}`
+        })
+      });
+    }
+    */
+
+    return NextResponse.json({ 
+      message: 'تم إنشاء الحساب', 
+      email, 
+      debugOtp: otpCode // بنرجعه عشان نعرضه بالصندوق الأصفر (لحد ما نربط الواتساب)
+    }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

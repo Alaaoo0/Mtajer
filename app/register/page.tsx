@@ -2,15 +2,16 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ShieldCheck, ArrowRight, AlertCircle } from 'lucide-react';
+import { ShieldCheck, ArrowRight, AlertCircle, CheckCircle } from 'lucide-react';
 
 export default function RegisterPage() {
   const [step, setStep] = useState(1); 
   const [formData, setFormData] = useState({ name: '', email: '', password: '', storeName: '', phone: '' });
   const [otpCode, setOtpCode] = useState('');
-  const [debugOtp, setDebugOtp] = useState(''); // لحفظ الكود للتجربة
+  const [debugOtp, setDebugOtp] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [isVerifiedSuccess, setIsVerifiedSuccess] = useState(false); // حالة النجاح
   const router = useRouter();
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -27,9 +28,7 @@ export default function RegisterPage() {
       const data = await res.json();
       
       if (res.ok) {
-        if (data.debugOtp) {
-          setDebugOtp(data.debugOtp); // نحفظ الكود لعرضه
-        }
+        if (data.debugOtp) setDebugOtp(data.debugOtp);
         setStep(2); 
       } else {
         setError(data.error);
@@ -55,8 +54,10 @@ export default function RegisterPage() {
       const data = await res.json();
       
       if (res.ok) {
-        alert('fuck yeah! تم تفعيل حسابك بنجاح، يمكنك الآن تسجيل الدخول.');
-        router.push('/login');
+        setIsVerifiedSuccess(true);
+        setTimeout(() => {
+          router.push('/login');
+        }, 2500); // نطيره لصفحة الدخول بعد ثانيتين
       } else {
         setError(data.error);
       }
@@ -71,7 +72,17 @@ export default function RegisterPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-10 font-sans" dir="rtl">
       <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-gray-100">
         
-        {step === 1 ? (
+        {isVerifiedSuccess ? (
+          // شاشة النجاح الفخمة
+          <div className="text-center py-10">
+            <div className="w-24 h-24 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle size={48} />
+            </div>
+            <h2 className="text-3xl font-extrabold text-gray-900 mb-2">تم التفعيل بنجاح!</h2>
+            <p className="text-gray-500 mb-8">حسابك جاهز الآن، جاري تحويلك لصفحة الدخول...</p>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
+          </div>
+        ) : step === 1 ? (
           <>
             <h2 className="text-3xl font-extrabold text-center text-gray-800 mb-6">أنشئ حسابك</h2>
             {error && <p className="text-red-500 text-center mb-4 bg-red-50 p-2 rounded text-sm">{error}</p>}
@@ -95,15 +106,13 @@ export default function RegisterPage() {
             </div>
             <h2 className="text-2xl font-extrabold text-center text-gray-800 mb-2">تفعيل الحساب</h2>
             
-            {/* صندوق الكود التجريبي الفخم */}
             {debugOtp && (
               <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-6 text-center">
                 <div className="flex justify-center items-center gap-2 text-yellow-800 mb-2">
                   <AlertCircle size={20} />
-                  <span className="font-bold text-sm">كود التفعيل للتجربة</span>
+                  <span className="font-bold text-sm">كود التفعيل (للتجربة)</span>
                 </div>
                 <p className="text-3xl font-mono font-bold text-yellow-600 tracking-widest">{debugOtp}</p>
-                <p className="text-xs text-yellow-700 mt-2">(في النسخة النهائية، بيوصل هالكود عبر واتساب)</p>
               </div>
             )}
 
@@ -113,11 +122,7 @@ export default function RegisterPage() {
             
             <form onSubmit={handleVerify} className="space-y-4">
               <input 
-                type="text" 
-                placeholder="أدخل الكود هنا" 
-                required 
-                maxLength={6}
-                value={otpCode}
+                type="text" placeholder="أدخل الكود هنا" required maxLength={6} value={otpCode}
                 onChange={e => setOtpCode(e.target.value)}
                 className="w-full p-4 border border-gray-200 rounded-lg outline-none focus:ring-2 focus:ring-green-500 text-center text-2xl font-bold tracking-widest" 
               />
@@ -129,7 +134,9 @@ export default function RegisterPage() {
           </>
         )}
 
-        <p className="text-center text-gray-500 mt-6 text-sm">لديك حساب بالفعل؟ <Link href="/login" className="text-blue-600 font-bold hover:underline">تسجيل الدخول</Link></p>
+        {!isVerifiedSuccess && (
+          <p className="text-center text-gray-500 mt-6 text-sm">لديك حساب بالفعل؟ <Link href="/login" className="text-blue-600 font-bold hover:underline">تسجيل الدخول</Link></p>
+        )}
       </div>
     </div>
   );
