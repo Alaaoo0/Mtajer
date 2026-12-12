@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export function Navbar({ storeName, storeSlug, logo }: { storeName: string, storeSlug?: string, logo?: string }) {
+export function Navbar({ storeName, storeSlug, logo, primaryColor }: { storeName: string, storeSlug?: string, logo?: string, primaryColor?: string }) {
   const { cart } = useCart();
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const [searchQuery, setSearchQuery] = useState('');
@@ -25,7 +25,7 @@ export function Navbar({ storeName, storeSlug, logo }: { storeName: string, stor
           <Menu className="md:hidden cursor-pointer text-gray-600" />
           <Link href={storeSlug ? `/${storeSlug}` : '/'} className="flex items-center gap-2">
             {logo && <img src={logo} alt={storeName} className="h-10 w-auto object-contain" />}
-            <span className="text-2xl font-extrabold text-blue-600">{storeName}</span>
+            <span style={{ color: primaryColor || '#2563eb' }} className="text-2xl font-extrabold">{storeName}</span>
           </Link>
         </div>
         
@@ -41,10 +41,10 @@ export function Navbar({ storeName, storeSlug, logo }: { storeName: string, stor
         </form>
 
         <div className="flex items-center gap-6 text-gray-600">
-          <Link href={`/${storeSlug}/cart`} className="relative cursor-pointer hover:text-blue-600 transition">
+          <Link href={`/${storeSlug}/cart`} className="relative cursor-pointer hover:opacity-80 transition">
             <ShoppingCart size={24} />
             {cartCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">{cartCount}</span>
+              <span style={{ backgroundColor: primaryColor || '#ef4444' }} className="absolute -top-2 -right-2 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">{cartCount}</span>
             )}
           </Link>
           <Link href="/login" target="_blank" className="flex items-center gap-2 cursor-pointer hover:text-blue-600 transition">

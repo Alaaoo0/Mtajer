@@ -70,9 +70,12 @@ export default function SettingsForm({ store }: { store: any }) {
             {logoBase64 && <img src={logoBase64} className="mt-2 h-16 object-contain" alt="Logo Preview" />}
           </div>
 
-          <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">اللون الأساسي للمتجر</label>
-            <input type="color" value={formData.primaryColor} onChange={e => setFormData({...formData, primaryColor: e.target.value})} className="w-full p-1 h-12 border border-gray-200 rounded-lg cursor-pointer" />
+          <div className="flex items-center gap-4">
+            <div className="flex-1">
+              <label className="block text-sm font-bold text-gray-700 mb-2">اللون الأساسي للمتجر</label>
+              <input type="color" value={formData.primaryColor} onChange={e => setFormData({...formData, primaryColor: e.target.value})} className="w-24 p-1 h-12 border border-gray-200 rounded-lg cursor-pointer" />
+            </div>
+            <div className="w-12 h-12 rounded-lg border border-gray-200" style={{ backgroundColor: formData.primaryColor }}></div>
           </div>
 
           <div>
