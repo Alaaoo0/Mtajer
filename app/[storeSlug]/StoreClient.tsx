@@ -1,7 +1,7 @@
 'use client';
 import { useState, useMemo, useEffect } from 'react';
 import { templateRegistry } from '@/templates/registry';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { Search, Sparkles } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 
 export default function StoreClient({ initialStoreData, storeSlug }: { initialStoreData: any, storeSlug: string }) {
@@ -10,21 +10,18 @@ export default function StoreClient({ initialStoreData, storeSlug }: { initialSt
   
   const [activeCategory, setActiveCategory] = useState('');
   const [searchQuery, setSearchQuery] = useState(initialQ);
-  const [visibleCount, setVisibleCount] = useState(12); // عرض 12 منتج فقط في البداية
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(12);
 
-  // تحديث البحث لو تغير من الـ Navbar
   useEffect(() => {
     setSearchQuery(initialQ);
-    setVisibleCount(12); // إعادة تعيين العداد عند البحث
+    setVisibleCount(12);
   }, [initialQ]);
 
-  // استخراج الأقسام
+  // استخراج الأقسام ديناميكياً
   const categories = useMemo(() => {
     return Array.from(new Set(initialStoreData.products.map((p: any) => p.category).filter(Boolean)));
   }, [initialStoreData.products]);
 
-  // فلترة المنتجات فورياً
   const filteredProducts = useMemo(() => {
     let result = initialStoreData.products;
     if (activeCategory) {
@@ -36,37 +33,56 @@ export default function StoreClient({ initialStoreData, storeSlug }: { initialSt
     return result;
   }, [initialStoreData.products, activeCategory, searchQuery]);
 
-  // المنتجات اللي رح تظهر بالشاشة
   const displayedProducts = filteredProducts.slice(0, visibleCount);
-
-  const handleLoadMore = () => {
-    setIsLoadingMore(true);
-    // محاكاة تأخير بسيط عشان يبين شكل التحميل
-    setTimeout(() => {
-      setVisibleCount((prev) => prev + 12);
-      setIsLoadingMore(false);
-    }, 500);
-  };
-
   const SelectedTemplate = templateRegistry[initialStoreData.templateId] || templateRegistry['classic'];
+  const color = initialStoreData.primaryColor || '#16a34a';
 
   return (
     <>
-      {/* شريط الأقسام */}
+      {/* شريط البحث الكبير */}
+      <div className="bg-white border-b py-4" dir="rtl">
+        <div className="container mx-auto px-4">
+          <div className="relative max-w-3xl mx-auto">
+            <input 
+              type="text" 
+              placeholder="ابحث عن أي منتج..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-[#f0fdf4] text-gray-800 border border-green-100 rounded-xl py-3 px-12 outline-none focus:ring-2 focus:ring-green-500"
+            />
+            <Search className="absolute right-4 top-3.5 text-green-600" size={20} />
+          </div>
+        </div>
+      </div>
+
+      {/* شريط التوصيل المجاني */}
+      <div className="bg-white py-2" dir="rtl">
+        <div className="container mx-auto px-4">
+          <div className="bg-[#f0fdf4] rounded-lg p-2 flex items-center gap-2 text-sm text-green-700 font-bold">
+            <Sparkles size={16} />
+            <span>باقي لك 500,000 ل.ل للتوصيل المجاني</span>
+            <div className="flex-1 bg-green-200 h-2 rounded-full overflow-hidden ml-4">
+              <div className="bg-green-600 h-full w-1/3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* شريط الأقسام الفخم (Tabs) */}
       {categories.length > 0 && (
-        <div className="bg-white border-b py-4 sticky top-[73px] z-40 shadow-sm" dir="rtl">
-          <div className="container mx-auto px-4 flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+        <div className="bg-white border-b sticky top-[73px] z-40 shadow-sm" dir="rtl">
+          <div className="container mx-auto px-4 flex gap-8 overflow-x-auto scrollbar-hide pt-4">
             <button 
               onClick={() => { setActiveCategory(''); setVisibleCount(12); }} 
-              className={`px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition ${!activeCategory && !searchQuery ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+              className={`pb-3 text-sm font-bold whitespace-nowrap transition-colors border-b-4 ${!activeCategory && !searchQuery ? 'border-green-600 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-900'}`}
             >
-              الكل
+              كل الأقسام
             </button>
             {categories.map((c: any) => (
               <button 
                 key={c} 
                 onClick={() => { setActiveCategory(c); setVisibleCount(12); }} 
-                className={`px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition ${activeCategory === c ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                className={`pb-3 text-sm font-bold whitespace-nowrap transition-colors border-b-4 ${activeCategory === c ? 'border-green-600 text-green-600' : 'border-transparent text-gray-500 hover:text-gray-900'}`}
               >
                 {c}
               </button>
@@ -75,35 +91,19 @@ export default function StoreClient({ initialStoreData, storeSlug }: { initialSt
         </div>
       )}
 
-      {/* زر الرجوع */}
-      {(activeCategory || searchQuery) && (
-        <div className="bg-yellow-50/50 border-b border-yellow-100 py-4" dir="rtl">
-          <div className="container mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
-            <h2 className="text-lg font-bold text-gray-800">
-              {searchQuery ? `نتائج البحث عن: "${searchQuery}"` : `قسم: ${activeCategory}`} ({filteredProducts.length} منتج)
-            </h2>
-            <button 
-              onClick={() => { setActiveCategory(''); setSearchQuery(''); setVisibleCount(12); }} 
-              className="flex items-center gap-2 bg-white border border-gray-200 text-gray-800 px-6 py-2 rounded-xl font-bold shadow-sm hover:bg-gray-50 transition"
-            >
-              <ArrowRight size={18} /> إلغاء الفلتر
-            </button>
-          </div>
-        </div>
-      )}
-      
-      {/* عرض المنتجات المفلترة */}
-      <SelectedTemplate storeData={{ ...initialStoreData, products: displayedProducts }} storeSlug={storeSlug} />
+      {/* عرض المنتجات */}
+      <div className="bg-[#f8fafc] min-h-screen">
+        <SelectedTemplate storeData={{ ...initialStoreData, products: displayedProducts }} storeSlug={storeSlug} />
+      </div>
 
       {/* زر تحميل المزيد */}
       {visibleCount < filteredProducts.length && (
-        <div className="container mx-auto px-4 py-10 text-center" dir="rtl">
+        <div className="container mx-auto px-4 py-10 text-center bg-[#f8fafc]" dir="rtl">
           <button 
-            onClick={handleLoadMore} 
-            disabled={isLoadingMore}
-            className="bg-white border-2 border-gray-900 text-gray-900 px-10 py-3 rounded-xl font-extrabold text-lg hover:bg-gray-900 hover:text-white transition shadow-lg inline-flex items-center gap-2 disabled:opacity-50"
+            onClick={() => setVisibleCount((prev) => prev + 12)} 
+            className="bg-white border-2 border-green-600 text-green-600 px-10 py-3 rounded-xl font-extrabold text-lg hover:bg-green-600 hover:text-white transition shadow-lg inline-flex items-center gap-2"
           >
-            {isLoadingMore ? <><Loader2 size={20} className="animate-spin" /> جاري التحميل...</> : 'تحميل المزيد من المنتجات'}
+            تحميل المزيد
           </button>
         </div>
       )}

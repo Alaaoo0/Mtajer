@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { cookies } from 'next/headers';
 import { decrypt } from '@/lib/auth';
+import { revalidatePath } from 'next/cache'; // استيراد أداة تحديث الكاش
 
 export async function POST(req: Request) {
   try {
@@ -17,6 +18,10 @@ export async function POST(req: Request) {
     const product = await db.product.create({
       data: { name, price: parseFloat(price), image, description, category, storeId: store.id }
     });
+
+    // تحديث الكاش فوراً للمتجر عشان المنتج والقسم يبينوا من أول ضربة
+    revalidatePath(`/${store.slug}`);
+    
     return NextResponse.json(product);
   } catch (error) {
     return NextResponse.json({ error: 'Error creating product' }, { status: 500 });
