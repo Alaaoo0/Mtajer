@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Trash2, ArrowRight, LayoutTemplate, Pencil, X } from 'lucide-react';
+import { Plus, Trash2, ArrowRight, LayoutTemplate, Pencil, X, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 
 export default function SectionManager({ sections }: { sections: any[] }) {
@@ -15,6 +15,10 @@ export default function SectionManager({ sections }: { sections: any[] }) {
   
   // حالة التعديل
   const [editingId, setEditingId] = useState<string | null>(null);
+  
+  // حالة نافذة الحذف
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [sectionToDelete, setSectionToDelete] = useState<string | null>(null);
   
   const router = useRouter();
 
@@ -66,42 +70,53 @@ export default function SectionManager({ sections }: { sections: any[] }) {
     setTitle(''); setSubtitle(''); setImageBase64(''); setButtonText(''); setButtonLink('');
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('حذف هذا القسم؟')) return;
+  const confirmDelete = (id: string) => {
+    setSectionToDelete(id);
+    setDeleteModalOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!sectionToDelete) return;
+    setLoading(true);
     await fetch('/api/dashboard/sections', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sectionId: id })
+      body: JSON.stringify({ sectionId: sectionToDelete })
     });
+    setDeleteModalOpen(false);
+    setSectionToDelete(null);
     router.refresh();
+    setLoading(false);
   };
 
   return (
-    <div className="p-10 font-sans" dir="rtl">
+    <div className="p-6 md:p-10 font-sans min-h-screen bg-[#f8fafc]" dir="rtl">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h2 className="text-3xl font-bold text-gray-800">محرر الصفحة الرئيسية</h2>
-          <p className="text-gray-500 mt-1">صمم صفحتك الرئيسية بإضافة أقسام أو تعديل الأقسام الجاهزة.</p>
+          <h2 className="text-3xl font-bold text-gray-900">محرر الصفحة الرئيسية</h2>
+          <p className="text-gray-500 mt-2">صمم صفحتك الرئيسية بإضافة أقسام أو تعديل الأقسام الجاهزة.</p>
         </div>
-        <Link href="/dashboard" className="text-blue-600 flex items-center gap-2 font-bold hover:underline"><ArrowRight size={18} /> العودة للرئيسية</Link>
+        <Link href="/dashboard" className="text-blue-600 flex items-center gap-2 font-bold hover:underline bg-blue-50 px-4 py-2 rounded-lg transition">
+          <ArrowRight size={18} /> العودة للرئيسية
+        </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
         {/* نموذج الإضافة أو التعديل */}
-        <div className={`bg-white p-6 rounded-xl shadow-sm border h-fit transition-all ${editingId ? 'border-blue-400 shadow-blue-100' : 'border-gray-100'}`}>
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-xl font-bold">{editingId ? 'تعديل القسم' : 'إضافة قسم جديد'}</h3>
+        <div className={`bg-white p-6 rounded-2xl shadow-sm border h-fit transition-all ${editingId ? 'border-blue-400 shadow-blue-100' : 'border-gray-200'}`}>
+          <div className="flex justify-between items-center mb-6 pb-4 border-b border-gray-100">
+            <h3 className="text-xl font-bold text-gray-800">{editingId ? 'تعديل القسم' : 'إضافة قسم جديد'}</h3>
             {editingId && (
-              <button onClick={resetForm} className="text-red-500 hover:bg-red-50 p-1 rounded"><X size={20}/></button>
+              <button onClick={resetForm} className="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition"><X size={20}/></button>
             )}
           </div>
           
-          <form onSubmit={editingId ? handleEditSubmit : handleAdd} className="space-y-4">
+          <form onSubmit={editingId ? handleEditSubmit : handleAdd} className="space-y-5">
             {!editingId && (
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-1">نوع القسم</label>
-                <select value={type} onChange={e => setType(e.target.value)} className="w-full p-3 border rounded-lg bg-gray-50 outline-none">
+                <label className="block text-sm font-bold text-gray-700 mb-2">نوع القسم</label>
+                <select value={type} onChange={e => setType(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 outline-none focus:ring-2 focus:ring-blue-500 font-medium">
                   <option value="HERO">بانر رئيسي (Hero Banner)</option>
                   <option value="FEATURES">مميزات المتجر (Features)</option>
                 </select>
@@ -110,23 +125,39 @@ export default function SectionManager({ sections }: { sections: any[] }) {
             
             {type === 'HERO' && (
               <>
-                <input type="text" placeholder="العنوان الرئيسي" required value={title} onChange={e => setTitle(e.target.value)} className="w-full p-3 border rounded-lg outline-none focus:border-blue-500" />
-                <input type="text" placeholder="الوصف" value={subtitle} onChange={e => setSubtitle(e.target.value)} className="w-full p-3 border rounded-lg outline-none focus:border-blue-500" />
-                <input type="text" placeholder="نص الزر (مثلاً: تسوق الآن)" value={buttonText} onChange={e => setButtonText(e.target.value)} className="w-full p-3 border rounded-lg outline-none focus:border-blue-500" />
-                <input type="text" placeholder="رابط الزر (مثلاً: #products)" value={buttonLink} onChange={e => setButtonLink(e.target.value)} className="w-full p-3 border rounded-lg outline-none focus:border-blue-500" />
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-1">صورة الخلفية</label>
-                  <input type="file" accept="image/*" onChange={handleImageUpload} className="w-full p-2 border rounded-lg text-sm bg-gray-50" />
-                  {imageBase64 && <img src={imageBase64} className="mt-2 h-20 w-full object-cover rounded-lg" alt="Preview" />}
+                  <label className="block text-sm font-bold text-gray-700 mb-2">العنوان الرئيسي</label>
+                  <input type="text" placeholder="مثال: أهلاً بك في متجرنا" required value={title} onChange={e => setTitle(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">الوصف</label>
+                  <input type="text" placeholder="وصف قصير للمتجر" value={subtitle} onChange={e => setSubtitle(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-2">نص الزر</label>
+                    <input type="text" placeholder="تسوق الآن" value={buttonText} onChange={e => setButtonText(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-2">رابط الزر</label>
+                    <input type="text" placeholder="#products" value={buttonLink} onChange={e => setButtonLink(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500" />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">صورة الخلفية</label>
+                  <input type="file" accept="image/*" onChange={handleImageUpload} className="w-full p-2 border border-gray-200 rounded-xl text-sm bg-gray-50" />
+                  {imageBase64 && <img src={imageBase64} className="mt-3 h-24 w-full object-cover rounded-xl border" alt="Preview" />}
                 </div>
               </>
             )}
 
             {type === 'FEATURES' && (
-               <p className="text-sm text-gray-500 bg-blue-50 p-3 rounded-lg">قسم المميزات بيظهر تلقائياً (توصيل سريع، جودة مضمونة، إلخ). ما بحاجة لبيانات إضافية.</p>
+               <div className="bg-blue-50 border border-blue-100 p-4 rounded-xl text-center">
+                 <p className="text-sm text-blue-800 font-bold">قسم المميزات بيظهر تلقائياً (توصيل سريع، جودة مضمونة، إلخ).</p>
+               </div>
             )}
 
-            <button type="submit" disabled={loading} className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold flex justify-center gap-2 hover:bg-blue-700 transition disabled:opacity-50">
+            <button type="submit" disabled={loading} className="w-full bg-blue-600 text-white py-3.5 rounded-xl font-bold flex justify-center items-center gap-2 hover:bg-blue-700 transition disabled:opacity-50 shadow-md">
               {editingId ? <Pencil size={20}/> : <Plus size={20}/>} 
               {loading ? 'جاري الحفظ...' : (editingId ? 'حفظ التعديلات' : 'إضافة القسم')}
             </button>
@@ -134,24 +165,28 @@ export default function SectionManager({ sections }: { sections: any[] }) {
         </div>
         
         {/* قائمة الأقسام */}
-        <div className="md:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-          <h3 className="text-xl font-bold mb-4 flex items-center gap-2"><LayoutTemplate size={20}/> الأقسام المضافة</h3>
-          {sections.length === 0 ? <p className="text-gray-500 text-center py-8">لا يوجد أقسام. أضف قسمك الأول!</p> : (
+        <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+          <h3 className="text-xl font-bold text-gray-800 mb-6 pb-4 border-b border-gray-100 flex items-center gap-2"><LayoutTemplate size={20}/> الأقسام المضافة</h3>
+          {sections.length === 0 ? (
+            <div className="text-center py-12 bg-gray-50 rounded-xl border border-dashed border-gray-200">
+              <p className="text-gray-500">لا يوجد أقسام. أضف قسمك الأول!</p>
+            </div>
+          ) : (
             <div className="space-y-4">
-              {sections.map(s => (
-                <div key={s.id} className={`flex items-center gap-4 p-4 border rounded-lg transition ${editingId === s.id ? 'bg-blue-50 border-blue-200' : 'border-gray-100 bg-gray-50'}`}>
+              {sections.sort((a,b) => a.order - b.order).map(s => (
+                <div key={s.id} className={`flex items-center gap-4 p-4 border rounded-xl transition ${editingId === s.id ? 'bg-blue-50 border-blue-200 shadow-sm' : 'border-gray-100 bg-gray-50 hover:bg-gray-100'}`}>
                   <div className="flex-1">
-                    <span className={`text-xs font-bold px-2 py-1 rounded ${s.type === 'HERO' ? 'bg-purple-100 text-purple-700' : 'bg-green-100 text-green-700'}`}>
+                    <span className={`text-xs font-bold px-2.5 py-1 rounded-md ${s.type === 'HERO' ? 'bg-purple-100 text-purple-700' : 'bg-green-100 text-green-700'}`}>
                       {s.type === 'HERO' ? 'بانر رئيسي' : 'مميزات المتجر'}
                     </span>
-                    <h4 className="font-bold text-gray-800 mt-1">{s.title || 'قسم المميزات'}</h4>
+                    <h4 className="font-bold text-gray-800 mt-2 text-lg">{s.title || 'قسم المميزات'}</h4>
                     <p className="text-sm text-gray-500 line-clamp-1">{s.subtitle}</p>
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={() => startEdit(s)} className="p-2 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition" title="تعديل">
+                    <button onClick={() => startEdit(s)} className="p-2.5 text-blue-600 bg-white border border-blue-100 hover:bg-blue-50 rounded-xl transition shadow-sm" title="تعديل">
                       <Pencil size={18} />
                     </button>
-                    <button onClick={() => handleDelete(s.id)} className="p-2 text-red-500 bg-red-50 hover:bg-red-100 rounded-lg transition" title="حذف">
+                    <button onClick={() => confirmDelete(s.id)} className="p-2.5 text-red-600 bg-white border border-red-100 hover:bg-red-50 rounded-xl transition shadow-sm" title="حذف">
                       <Trash2 size={18} />
                     </button>
                   </div>
@@ -161,6 +196,26 @@ export default function SectionManager({ sections }: { sections: any[] }) {
           )}
         </div>
       </div>
+
+      {/* نافذة تأكيد الحذف الفخمة */}
+      {deleteModalOpen && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setDeleteModalOpen(false)}></div>
+          <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm p-8 text-center transform animate-in zoom-in-95 duration-200">
+            <div className="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
+              <AlertTriangle size={40} />
+            </div>
+            <h3 className="text-2xl font-extrabold text-gray-900 mb-2">حذف القسم؟</h3>
+            <p className="text-gray-500 mb-8 leading-relaxed">هل أنت متأكد من حذف هذا القسم؟ لا يمكن التراجع عن هذا الإجراء.</p>
+            <div className="flex gap-3">
+              <button onClick={() => setDeleteModalOpen(false)} className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-200 transition">إلغاء</button>
+              <button onClick={handleDelete} disabled={loading} className="flex-1 bg-red-500 text-white py-3 rounded-xl font-bold hover:bg-red-600 transition shadow-lg shadow-red-200 disabled:opacity-50">
+                {loading ? 'جاري الحذف...' : 'نعم، احذف'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -12,16 +12,22 @@ export default async function StoreLayout({
   children: React.ReactNode;
   params: Promise<{ storeSlug: string }>;
 }) {
-  const { storeSlug } = await params;
-  const store = await db.store.findUnique({ where: { slug: storeSlug } });
+  // Await الـ params (ضروري في Next.js 15/16)
+  const resolvedParams = await params;
+  const store = await db.store.findUnique({ where: { slug: resolvedParams.storeSlug } });
   
   if (!store) notFound();
 
   return (
-    <WishlistProvider storeSlug={storeSlug}>
-      <CartProvider storeSlug={storeSlug}>
+    <WishlistProvider storeSlug={resolvedParams.storeSlug}>
+      <CartProvider storeSlug={resolvedParams.storeSlug}>
         <div className="min-h-screen flex flex-col font-sans bg-[#f8fafc]">
-          <Navbar storeName={store.name} storeSlug={storeSlug} logo={store.logo || undefined} primaryColor={store.primaryColor || undefined} />
+          <Navbar 
+            storeName={store.name} 
+            storeSlug={resolvedParams.storeSlug} 
+            logo={store.logo || undefined} 
+            primaryColor={store.primaryColor || undefined} 
+          />
           <main className="flex-grow">
             {children}
           </main>
