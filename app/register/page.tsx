@@ -2,12 +2,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ShieldCheck, ArrowRight } from 'lucide-react';
+import { ShieldCheck, ArrowRight, AlertCircle } from 'lucide-react';
 
 export default function RegisterPage() {
   const [step, setStep] = useState(1); 
   const [formData, setFormData] = useState({ name: '', email: '', password: '', storeName: '', phone: '' });
   const [otpCode, setOtpCode] = useState('');
+  const [debugOtp, setDebugOtp] = useState(''); // لحفظ الكود للتجربة
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -26,9 +27,8 @@ export default function RegisterPage() {
       const data = await res.json();
       
       if (res.ok) {
-        // نطلع الكود للمستخدم عشان يجرب (لأنه ما في واتساب API لسا)
         if (data.debugOtp) {
-          alert(`⚠️ للتجربة فقط: كود التفعيل هو ${data.debugOtp}\n(في النسخة النهائية بيوصل عالواتساب)`);
+          setDebugOtp(data.debugOtp); // نحفظ الكود لعرضه
         }
         setStep(2); 
       } else {
@@ -94,6 +94,19 @@ export default function RegisterPage() {
               <ShieldCheck size={40} />
             </div>
             <h2 className="text-2xl font-extrabold text-center text-gray-800 mb-2">تفعيل الحساب</h2>
+            
+            {/* صندوق الكود التجريبي الفخم */}
+            {debugOtp && (
+              <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-6 text-center">
+                <div className="flex justify-center items-center gap-2 text-yellow-800 mb-2">
+                  <AlertCircle size={20} />
+                  <span className="font-bold text-sm">كود التفعيل للتجربة</span>
+                </div>
+                <p className="text-3xl font-mono font-bold text-yellow-600 tracking-widest">{debugOtp}</p>
+                <p className="text-xs text-yellow-700 mt-2">(في النسخة النهائية، بيوصل هالكود عبر واتساب)</p>
+              </div>
+            )}
+
             <p className="text-center text-gray-500 mb-6 text-sm">أدخل كود التفعيل المكون من 6 أرقام</p>
             
             {error && <p className="text-red-500 text-center mb-4 bg-red-50 p-2 rounded text-sm">{error}</p>}
