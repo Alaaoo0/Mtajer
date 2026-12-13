@@ -3,8 +3,6 @@ import { MessageCircle } from 'lucide-react';
 
 export default function WhatsAppButton({ phone }: { phone: string }) {
   if (!phone) return null;
-
-  // تنظيف الرقم من أي رموز أو مسافات
   const cleanPhone = phone.replace(/[^0-9]/g, '');
 
   return (

@@ -8,7 +8,7 @@ export default async function CartPage({ params }: { params: Promise<{ storeSlug
   const { storeSlug } = await params;
   const store = await db.store.findUnique({ 
     where: { slug: storeSlug },
-    include: { owner: true } // <--- هون السر، جبنا بيانات صاحب المتجر
+    include: { owner: true }
   });
   
   if (!store) notFound();
@@ -30,8 +30,9 @@ export default async function CartPage({ params }: { params: Promise<{ storeSlug
     storeSlug={storeSlug} 
     primaryColor={store.primaryColor || '#2563eb'} 
     paymentDetails={store.paymentDetails || ''}
+    whishNumber={store.whishNumber || ''}
     shippingRates={store.shippingRates || ''}
-    storePhone={store.owner.phone || ''} // <--- هون بنبعت رقم صاحب المتجر
+    storePhone={store.whatsappNumber || store.owner.phone || ''} // الأولوية لرقم الواتساب
     initialCustomer={customerData}
   />;
 }

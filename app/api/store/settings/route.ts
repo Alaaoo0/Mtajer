@@ -9,11 +9,19 @@ export async function PUT(req: Request) {
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const payload = await decrypt(session);
 
-    const { name, description, templateId, logo, primaryColor, paymentDetails, shippingRates, openingHours, deliveryInfo } = await req.json();
+    const { 
+      name, description, templateId, logo, primaryColor, 
+      paymentDetails, shippingRates, openingHours, deliveryInfo,
+      whatsappNumber, whishNumber 
+    } = await req.json();
 
     const updatedStore = await db.store.update({
       where: { ownerId: payload.id },
-      data: { name, description, templateId, logo, primaryColor, paymentDetails, shippingRates, openingHours, deliveryInfo }
+      data: { 
+        name, description, templateId, logo, primaryColor, 
+        paymentDetails, shippingRates, openingHours, deliveryInfo,
+        whatsappNumber, whishNumber 
+      }
     });
 
     return NextResponse.json(updatedStore);

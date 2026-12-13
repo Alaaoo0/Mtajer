@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react';
 import SuccessModal from '@/components/shared/SuccessModal';
 import toast from 'react-hot-toast';
 
-export default function CartPageClient({ storeSlug, primaryColor, paymentDetails, shippingRates, storePhone, initialCustomer }: { storeSlug: string, primaryColor: string, paymentDetails: string, shippingRates: string, storePhone: string, initialCustomer: any }) {
+export default function CartPageClient({ storeSlug, primaryColor, paymentDetails, whishNumber, shippingRates, storePhone, initialCustomer }: { storeSlug: string, primaryColor: string, paymentDetails: string, whishNumber: string, shippingRates: string, storePhone: string, initialCustomer: any }) {
   const { cart, removeFromCart, total, clearCart } = useCart();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -23,11 +23,9 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
   const [error, setError] = useState('');
   const [showSuccess, setShowSuccess] = useState(false);
   
-  // حالة الشحن
   const [shippingCost, setShippingCost] = useState(0);
   const [cities, setCities] = useState<{name: string, price: number}[]>([]);
 
-  // حالة الكوبون
   const [couponCode, setCouponCode] = useState('');
   const [discountPercent, setDiscountPercent] = useState(0);
   const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
@@ -110,6 +108,9 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
       if (res.ok) {
         clearCart();
         setShowSuccess(true);
+        setTimeout(() => {
+          sendWhatsApp();
+        }, 1000);
       } else {
         const data = await res.json();
         throw new Error(data.error || 'حدث خطأ أثناء إتمام الطلب');
@@ -123,10 +124,17 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
   };
 
   const sendWhatsApp = () => {
+    if (!storePhone) {
+      toast.error('التاجر لم يقم بإضافة رقم واتساب لاستلام الطلبات.');
+      return;
+    }
+    const cleanPhone = storePhone.replace(/[^0-9]/g, '');
     const orderDetails = cart.map(item => `- ${item.name} ${item.variantName ? `(${item.variantName})` : ''} x${item.quantity}`).join('\n');
-    const message = `مرحباً، طلب جديد من ${storeSlug}:\nالاسم: ${formData.name}\nالهاتف: ${formData.phone}\nالمدينة: ${formData.city}\nالعنوان: ${formData.address}\nالطلبات:\n${orderDetails}\nالإجمالي: ${finalTotal.toLocaleString()} ل.ل\nطريقة الدفع: ${paymentMethod === 'COD' ? 'عند الاستلام' : 'حوالة بنكية'}`;
+    
+    const message = `مرحباً، طلب جديد من ${storeSlug}:\n\n👤 الاسم: ${formData.name}\n📱 الهاتف: ${formData.phone}\n📍 المدينة: ${formData.city}\n🏠 العنوان: ${formData.address}\n\n🛒 الطلبات:\n${orderDetails}\n\n💰 الإجمالي: ${finalTotal.toLocaleString()} ل.ل\n💳 طريقة الدفع: ${paymentMethod === 'COD' ? 'عند الاستلام' : 'حوالة/ويش'}`;
+    
     const encoded = encodeURIComponent(message);
-    window.open(`https://wa.me/${storePhone}?text=${encoded}`, '_blank');
+    window.open(`https://wa.me/${cleanPhone}?text=${encoded}`, '_blank');
   };
 
   return (
@@ -150,7 +158,6 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
               
-              {/* المنتجات وبيانات الشحن */}
               <div className="md:col-span-2 space-y-6">
                 <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
                   <h3 className="text-xl font-bold mb-5 border-b pb-4 flex items-center gap-2"><ShoppingCart size={20}/> المنتجات ({cart.length})</h3>
@@ -232,10 +239,19 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
                           <span className="text-xs text-gray-500">حول المبلغ وأرسل الإيصال</span>
                         </div>
                       </div>
-                      {paymentMethod === 'BANK_TRANSFER' && paymentDetails && (
-                        <div className="mt-2 bg-white p-3 rounded-lg border border-blue-100 text-sm font-mono text-gray-800 whitespace-pre-wrap">{paymentDetails}</div>
+                      
+                      {paymentMethod === 'BANK_TRANSFER' && (whishNumber || paymentDetails) && (
+                        <div className="mt-2 bg-white p-3 rounded-lg border border-blue-100 text-sm font-mono text-gray-800 whitespace-pre-wrap space-y-2">
+                          {whishNumber && (
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-blue-700">Whish:</span>
+                              <span dir="ltr">{whishNumber}</span>
+                            </div>
+                          )}
+                          {paymentDetails && <div>{paymentDetails}</div>}
+                        </div>
                       )}
-                      {paymentMethod === 'BANK_TRANSFER' && !paymentDetails && (
+                      {paymentMethod === 'BANK_TRANSFER' && !whishNumber && !paymentDetails && (
                         <p className="text-xs text-red-500 mt-2">التاجر لم يقم بإضافة بيانات الدفع بعد.</p>
                       )}
                     </label>
@@ -243,11 +259,9 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
                 </div>
               </div>
 
-              {/* ملخص الطلب */}
               <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 h-fit sticky top-24">
                 <h3 className="text-xl font-black text-gray-900 mb-5 border-b pb-4">ملخص الطلب</h3>
                 
-                {/* الكوبون */}
                 <div className="mb-6">
                   <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-1"><Tag size={16}/> هل لديك كود خصم؟</label>
                   {discountPercent > 0 ? (
@@ -297,10 +311,6 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
                 >
                   {isLoading ? 'جاري إتمام الطلب...' : <><ShieldCheck size={24} /> تأكيد الطلب</>}
                 </button>
-                
-                <p className="text-center text-xs text-gray-400 mt-4 flex items-center justify-center gap-1">
-                  <ShieldCheck size={14}/> دفع آمن ومشفر 100%
-                </p>
               </div>
             </div>
           )}

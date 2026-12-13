@@ -33,6 +33,8 @@ model Store {
   plan           String   @default("FREE")
   planExpiresAt  DateTime?
   paymentDetails String?  @db.Text 
+  whatsappNumber String?  @db.Text
+  whishNumber    String?  @db.Text
   shippingRates  String?  @db.Text 
   openingHours   String?  @db.Text
   deliveryInfo   String?  @db.Text

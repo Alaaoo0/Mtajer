@@ -11,9 +11,7 @@ import { Metadata } from 'next';
 export async function generateMetadata({ params }: { params: Promise<{ storeSlug: string }> }): Promise<Metadata> {
   const { storeSlug } = await params;
   const store = await db.store.findUnique({ where: { slug: storeSlug } });
-  
   if (!store) return { title: 'المتجر غير موجود' };
-
   return {
     title: `${store.name} | متاجر`,
     description: store.description || 'تسوق الآن أفضل المنتجات بأسعار تنافسية.',
@@ -45,8 +43,7 @@ export default async function StoreLayout({
             {children}
           </main>
           <Footer storeName={store.name} />
-          {/* زر الواتساب العايم */}
-          <WhatsAppButton phone={store.owner.phone || ''} />
+          <WhatsAppButton phone={store.whatsappNumber || store.owner.phone || ''} />
         </div>
       </CartProvider>
     </WishlistProvider>
