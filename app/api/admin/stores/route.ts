@@ -10,17 +10,46 @@ export async function PUT(req: Request) {
     const payload = await decrypt(session);
 
     if (payload.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      return NextResponse.json({ error: 'أنت مو أدمن!' }, { status: 403 });
     }
 
-    const { storeId, plan, isActive, planExpiresAt } = await req.json();
+    const { 
+      storeId, 
+      plan, 
+      isActive, 
+      planExpiresAt,
+      storeName,
+      ownerName,
+      ownerPhone,
+      paymentDetails,
+      shippingRates
+    } = await req.json();
 
+    // جلب المتجر عشان نعرف مين صاحبه
+    const store = await db.store.findUnique({ where: { id: storeId } });
+    if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
+
+    // 1. تحديث بيانات التاجر (الاسم والهاتف)
+    if (ownerName || ownerPhone) {
+      await db.user.update({
+        where: { id: store.ownerId },
+        data: { 
+          name: ownerName || undefined, 
+          phone: ownerPhone || undefined 
+        }
+      });
+    }
+
+    // 2. تحديث بيانات المتجر
     const updatedStore = await db.store.update({
       where: { id: storeId },
       data: { 
-        plan, 
-        isActive, 
-        planExpiresAt: planExpiresAt ? new Date(planExpiresAt) : null 
+        plan: plan || undefined, 
+        isActive: isActive !== undefined ? isActive : undefined, 
+        planExpiresAt: planExpiresAt !== undefined ? (planExpiresAt ? new Date(planExpiresAt) : null) : undefined,
+        name: storeName || undefined,
+        paymentDetails: paymentDetails !== undefined ? paymentDetails : undefined,
+        shippingRates: shippingRates !== undefined ? shippingRates : undefined
       }
     });
 
