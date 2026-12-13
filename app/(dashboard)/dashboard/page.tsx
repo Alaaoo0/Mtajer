@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { DollarSign, ShoppingCart, Package, Clock, Lock } from 'lucide-react';
+import { DollarSign, ShoppingCart, Package, Clock, Lock, ExternalLink } from 'lucide-react';
 import { cookies } from 'next/headers';
 import { decrypt } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -29,19 +29,18 @@ export default async function MerchantDashboard() {
 
   if (!store.isActive || isExpired) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center font-sans p-4" dir="rtl">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center font-sans p-4" dir="rtl">
         <Toaster position="bottom-center" />
-        <div className="bg-white p-10 rounded-3xl shadow-xl max-w-lg w-full text-center border-t-4 border-red-500">
-          <div className="w-24 h-24 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
+        <div className="bg-white p-10 rounded-3xl shadow-2xl max-w-lg w-full text-center border border-gray-100 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-full h-2 bg-gradient-to-r from-red-500 to-orange-500"></div>
+          <div className="w-24 h-24 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
             <Lock size={48} />
           </div>
-          <h1 className="text-3xl font-extrabold text-gray-900 mb-4">متجرك مجمد أو انتهى اشتراكك!</h1>
-          <p className="text-gray-500 mb-8 leading-relaxed">عذراً يا شريكنا العزيز، يرجى تجديد اشتراكك لتفعيل متجرك والبدء بعرض منتجاتك للزبائن.</p>
-          <div className="flex flex-col gap-3">
-            <Link href="/pricing" className="bg-blue-600 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-blue-700 transition flex items-center justify-center gap-2 shadow-lg">
-              <DollarSign size={20} /> عرض باقات الاشتراك والتجديد
-            </Link>
-          </div>
+          <h1 className="text-3xl font-black text-gray-900 mb-4">متجرك مجمد أو انتهى اشتراكك!</h1>
+          <p className="text-gray-500 mb-8 leading-relaxed font-medium">عذراً يا شريكنا العزيز، يرجى تجديد اشتراكك لتفعيل متجرك والبدء بعرض منتجاتك للزبائن.</p>
+          <Link href="/pricing" className="bg-gray-900 text-white px-8 py-4 rounded-xl font-bold hover:bg-black transition flex items-center justify-center gap-2 shadow-xl w-full">
+            <DollarSign size={20} /> عرض باقات الاشتراك والتجديد
+          </Link>
         </div>
       </div>
     );
@@ -65,35 +64,36 @@ export default async function MerchantDashboard() {
       <main className="flex-1 p-4 md:p-10 overflow-y-auto h-screen">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
           <div>
-            <h2 className="text-3xl font-black text-gray-900">نظرة عامة</h2>
-            <p className="text-gray-500 mt-1">مرحباً بك مجدداً، إليك ملخص أداء متجرك اليوم.</p>
+            <h2 className="text-3xl font-black text-gray-900 tracking-tight">نظرة عامة</h2>
+            <p className="text-gray-500 mt-1 font-medium">مرحباً بك مجدداً، إليك ملخص أداء متجرك اليوم.</p>
           </div>
           <StoreStatusToggle isOpen={store.isOpen} />
         </div>
         
+        {/* كروت الإحصائيات */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-          <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex items-center gap-4 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-bl-full -z-10 group-hover:scale-110 transition-transform"></div>
-            <div className="bg-green-100 text-green-600 p-4 rounded-2xl"><DollarSign size={28} /></div>
+          <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex items-center gap-5 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-green-50 rounded-bl-full -z-10 group-hover:scale-110 transition-transform duration-500"></div>
+            <div className="bg-gradient-to-br from-green-400 to-green-600 text-white p-4 rounded-2xl shadow-lg shadow-green-200"><DollarSign size={28} /></div>
             <div>
-              <p className="text-gray-500 font-bold text-sm mb-1">إجمالي المبيعات (USD)</p>
-              <h3 className="text-2xl font-black text-gray-900">${totalRevenueUSD.toLocaleString(undefined, { maximumFractionDigits: 0 })}</h3>
+              <p className="text-gray-500 font-bold text-sm mb-1">إجمالي المبيعات</p>
+              <h3 className="text-3xl font-black text-gray-900">${totalRevenueUSD.toLocaleString(undefined, { maximumFractionDigits: 0 })}</h3>
             </div>
           </div>
-          <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex items-center gap-4 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -z-10 group-hover:scale-110 transition-transform"></div>
-            <div className="bg-blue-100 text-blue-600 p-4 rounded-2xl"><ShoppingCart size={28} /></div>
+          <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex items-center gap-5 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full -z-10 group-hover:scale-110 transition-transform duration-500"></div>
+            <div className="bg-gradient-to-br from-blue-400 to-blue-600 text-white p-4 rounded-2xl shadow-lg shadow-blue-200"><ShoppingCart size={28} /></div>
             <div>
               <p className="text-gray-500 font-bold text-sm mb-1">إجمالي الطلبات</p>
-              <h3 className="text-2xl font-black text-gray-900">{totalOrdersCount}</h3>
+              <h3 className="text-3xl font-black text-gray-900">{totalOrdersCount}</h3>
             </div>
           </div>
-          <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex items-center gap-4 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-purple-50 rounded-bl-full -z-10 group-hover:scale-110 transition-transform"></div>
-            <div className="bg-purple-100 text-purple-600 p-4 rounded-2xl"><Package size={28} /></div>
+          <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex items-center gap-5 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-purple-50 rounded-bl-full -z-10 group-hover:scale-110 transition-transform duration-500"></div>
+            <div className="bg-gradient-to-br from-purple-400 to-purple-600 text-white p-4 rounded-2xl shadow-lg shadow-purple-200"><Package size={28} /></div>
             <div>
               <p className="text-gray-500 font-bold text-sm mb-1">المنتجات المضافة</p>
-              <h3 className="text-2xl font-black text-gray-900">{store.totalProductsCreated} / {productLimit === 999999 ? '∞' : productLimit}</h3>
+              <h3 className="text-3xl font-black text-gray-900">{store.totalProductsCreated} <span className="text-lg text-gray-400">/ {productLimit === 999999 ? '∞' : productLimit}</span></h3>
             </div>
           </div>
         </div>
@@ -101,7 +101,7 @@ export default async function MerchantDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 p-6">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold text-gray-900">أحدث المنتجات</h3>
+              <h3 className="text-xl font-black text-gray-900">أحدث المنتجات</h3>
               <AddProductForm currentCount={store.totalProductsCreated} limit={productLimit} plan={store.plan} />
             </div>
             {store.products.length === 0 ? (
@@ -111,12 +111,12 @@ export default async function MerchantDashboard() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {store.products.map(p => (
-                  <div key={p.id} className="p-3 border border-gray-100 rounded-2xl hover:shadow-md transition bg-white">
+                  <div key={p.id} className="p-3 border border-gray-100 rounded-2xl hover:shadow-md transition bg-white group">
                     <div className="flex items-center gap-3">
-                      <img src={p.image} className="w-14 h-14 rounded-xl object-cover shadow-sm" alt="" />
+                      <img src={p.image} className="w-16 h-16 rounded-xl object-cover shadow-sm group-hover:scale-105 transition-transform" alt="" />
                       <div className="flex-1">
                         <p className="font-bold text-gray-800 text-sm line-clamp-1">{p.name}</p>
-                        <p className="text-blue-600 font-black text-xs mt-1">{p.price.toLocaleString()} ل.ل</p>
+                        <p className="text-green-600 font-black text-sm mt-1">{p.price.toLocaleString()} ل.ل</p>
                       </div>
                     </div>
                     <ProductActions product={p} />
@@ -128,7 +128,7 @@ export default async function MerchantDashboard() {
 
           <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 p-6">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold text-gray-900">أحدث الطلبات</h3>
+              <h3 className="text-xl font-black text-gray-900">أحدث الطلبات</h3>
               <Link href="/dashboard/orders" className="text-sm font-bold text-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition">عرض الكل</Link>
             </div>
             {store.orders.length === 0 ? (
@@ -138,14 +138,14 @@ export default async function MerchantDashboard() {
             ) : (
               <div className="space-y-4">
                 {store.orders.map(o => (
-                  <div key={o.id} className="flex justify-between items-center p-4 border border-gray-100 rounded-2xl bg-gray-50 hover:bg-white hover:shadow-sm transition">
+                  <div key={o.id} className="flex justify-between items-center p-4 border border-gray-100 rounded-2xl bg-white hover:shadow-md transition group">
                     <div>
                       <p className="font-bold text-gray-800 text-sm">{o.customerName || 'زبون'}</p>
                       <p className="text-xs text-gray-500 flex items-center gap-1 mt-1"><Clock size={12}/> {new Date(o.createdAt).toLocaleDateString('ar-EG')}</p>
                     </div>
                     <div className="text-left">
                       <p className="font-black text-sm text-gray-900">${(o.total / usdRate).toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md mt-1 inline-block ${o.status === 'PENDING' ? 'bg-yellow-100 text-yellow-700' : o.status === 'SHIPPED' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>
+                      <span className={`text-[10px] font-bold px-2.5 py-1 rounded-lg mt-1 inline-block ${o.status === 'PENDING' ? 'bg-yellow-100 text-yellow-700' : o.status === 'SHIPPED' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>
                         {o.status === 'PENDING' ? 'قيد المراجعة' : o.status === 'SHIPPED' ? 'تم الشحن' : 'تم التوصيل'}
                       </span>
                     </div>
