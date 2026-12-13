@@ -41,7 +41,22 @@ export default async function StorePage({ params }: { params: Promise<{ storeSlu
     );
   }
 
+  // جلب كل الأقسام الفريدة من الداتا بيز
+  const uniqueCategories = await db.product.findMany({
+    where: { storeId: storeData.id },
+    select: { category: true },
+    distinct: ['category'],
+  });
+  const initialCategories = uniqueCategories.map(c => c.category).filter(Boolean);
+
   const totalProductsCount = await db.product.count({ where: { storeId: storeData.id } });
 
-  return <StoreClient initialStoreData={storeData} storeSlug={storeSlug} totalProductsCount={totalProductsCount} />;
+  return (
+    <StoreClient 
+      initialStoreData={storeData} 
+      storeSlug={storeSlug} 
+      totalProductsCount={totalProductsCount} 
+      initialCategories={initialCategories} 
+    />
+  );
 }
