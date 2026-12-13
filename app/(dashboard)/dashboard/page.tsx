@@ -54,7 +54,7 @@ export default async function MerchantDashboard() {
   const productLimit = store.plan === "FREE" ? 10 : store.plan === "PRO" ? 100 : 999999;
 
   return (
-    <div className="flex min-h-screen bg-slate-50 font-sans" dir="rtl">
+    <div className="flex flex-col md:flex-row min-h-screen bg-slate-50 font-sans" dir="rtl">
       <Toaster position="bottom-center" />
       <Sidebar store={store} pendingOrdersCount={pendingOrdersCount} />
       

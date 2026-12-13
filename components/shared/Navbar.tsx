@@ -44,9 +44,6 @@ export function Navbar({ storeName, storeSlug, logo, primaryColor }: { storeName
         </form>
 
         <div className="flex items-center gap-3 md:gap-5 text-gray-700">
-          <Link href={`/${storeSlug}/account`} className="hidden md:flex items-center gap-2 cursor-pointer hover:text-blue-600 transition font-bold text-sm">
-            <User size={22} className="md:w-6 md:h-6" /> حسابي
-          </Link>
           <Link href={`/${storeSlug}/wishlist`} className="relative cursor-pointer hover:text-red-500 transition">
             <Heart size={22} className="md:w-6 md:h-6" />
             {wishlist.length > 0 && (
@@ -58,6 +55,9 @@ export function Navbar({ storeName, storeSlug, logo, primaryColor }: { storeName
             {cartCount > 0 && (
               <span style={{ backgroundColor: primaryColor || '#16a34a' }} className="absolute -top-1.5 -right-1.5 text-white text-[10px] font-bold w-4 h-4 md:w-5 md:h-5 flex items-center justify-center rounded-full border-2 border-white">{cartCount}</span>
             )}
+          </Link>
+          <Link href={`/${storeSlug}/account`} className="hidden md:flex items-center gap-2 cursor-pointer hover:text-blue-600 transition font-bold text-sm">
+            <User size={22} /> حسابي
           </Link>
         </div>
       </div>

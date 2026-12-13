@@ -55,7 +55,7 @@ export default function AdminOrdersClient({ orders }: { orders: any[] }) {
           <p className="text-gray-500 text-xl font-bold">لا توجد طلبات مطابقة للبحث.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden"><div className="overflow-x-auto">
           <div className="overflow-x-auto">
             <table className="w-full text-right">
               <thead>

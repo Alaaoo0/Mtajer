@@ -15,7 +15,7 @@ export default async function CustomersPage() {
     include: { 
       customers: { 
         orderBy: { createdAt: 'desc' },
-        include: { _count: { select: { orders: true } } } // عدد طلبات كل زبون
+        include: { _count: { select: { orders: true } } } 
       } 
     }
   });
@@ -23,10 +23,10 @@ export default async function CustomersPage() {
   if (!store) return <div className="p-10 text-center text-red-500">المتجر غير موجود</div>;
 
   return (
-    <div className="p-8 md:p-10 font-sans min-h-screen bg-slate-50" dir="rtl">
-      <div className="flex justify-between items-center mb-8">
+    <div className="p-4 md:p-10 font-sans min-h-screen bg-slate-50" dir="rtl">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
-          <h2 className="text-3xl font-black text-gray-900 flex items-center gap-3"><Users className="text-blue-600" size={32} /> إدارة الزبائن</h2>
+          <h2 className="text-2xl md:text-3xl font-black text-gray-900 flex items-center gap-3"><Users className="text-blue-600" size={32} /> إدارة الزبائن</h2>
           <p className="text-gray-500 mt-2">قائمة بجميع الزبائن المسجلين في متجرك.</p>
         </div>
         <Link href="/dashboard" className="text-blue-600 flex items-center gap-2 font-bold hover:underline bg-blue-50 px-4 py-2 rounded-xl transition">العودة للرئيسية</Link>
@@ -45,7 +45,7 @@ export default async function CustomersPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-right">
+            <table className="w-full text-right min-w-[600px]">
               <thead>
                 <tr className="bg-white text-gray-500 text-sm border-b border-gray-100">
                   <th className="py-4 px-6 font-bold">الاسم</th>

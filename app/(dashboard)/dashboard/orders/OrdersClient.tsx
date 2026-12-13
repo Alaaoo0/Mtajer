@@ -1,6 +1,6 @@
 'use client';
 import { useState, useMemo } from 'react';
-import { Package, Truck, CheckCircle, Clock, Banknote, CreditCard, ArrowRight, Download } from 'lucide-react';
+import { Package, Truck, CheckCircle, Clock, Banknote, CreditCard, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import OrderStatusBtn from './OrderStatusBtn';
 import OrderFilters from './OrderFilters';
@@ -33,11 +33,11 @@ export default function OrdersClient({ orders }: { orders: any[] }) {
   };
 
   return (
-    <div className="p-8 md:p-10 font-sans min-h-screen bg-slate-50" dir="rtl">
-      <div className="flex justify-between items-center mb-8">
+    <div className="p-4 md:p-10 font-sans min-h-screen bg-slate-50" dir="rtl">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div className="flex items-center gap-4">
           <div>
-            <h2 className="text-3xl font-black text-gray-900">إدارة الطلبات</h2>
+            <h2 className="text-2xl md:text-3xl font-black text-gray-900">إدارة الطلبات</h2>
             <p className="text-gray-500 mt-1">إجمالي {orders.length} طلب</p>
           </div>
           <ExportButton />
@@ -55,14 +55,14 @@ export default function OrdersClient({ orders }: { orders: any[] }) {
       ) : (
         <div className="space-y-4">
           {filteredOrders.map((order) => (
-            <div key={order.id} className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition">
+            <div key={order.id} className="bg-white rounded-3xl shadow-sm border border-gray-100 p-4 md:p-6 hover:shadow-md transition">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-gray-50 pb-5 mb-5 gap-4">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
                     <p className="text-sm text-gray-500">طلب رقم:</p>
                     <span className="font-mono font-black text-gray-900 bg-gray-100 px-2 py-0.5 rounded-md text-sm">#{order.id.slice(-6).toUpperCase()}</span>
                   </div>
-                  <p className="text-sm text-gray-500 flex items-center gap-1"><Clock size={14}/> {new Date(order.createdAt).toLocaleDateString('ar-EG')} - {new Date(order.createdAt).toLocaleTimeString('ar-EG')}</p>
+                  <p className="text-sm text-gray-500 flex items-center gap-1"><Clock size={14}/> {new Date(order.createdAt).toLocaleDateString('ar-EG')}</p>
                   
                   <div className="mt-3 bg-blue-50/50 p-3 rounded-xl border border-blue-100">
                     <p className="text-sm font-bold text-gray-800">الزبون: {order.customerName} <span className="text-gray-500 font-normal">({order.customerPhone})</span></p>
@@ -97,7 +97,7 @@ export default function OrdersClient({ orders }: { orders: any[] }) {
 
               <div className="flex justify-between items-center border-t border-gray-100 pt-4">
                 <span className="font-bold text-gray-500">الإجمالي {order.discount > 0 && <span className="text-xs text-green-600 ml-1">(شامل خصم)</span>}</span>
-                <span className="font-black text-2xl text-gray-900">{order.total.toLocaleString()} <span className="text-sm text-gray-500">ل.ل</span></span>
+                <span className="font-black text-xl md:text-2xl text-gray-900">{order.total.toLocaleString()} <span className="text-sm text-gray-500">ل.ل</span></span>
               </div>
             </div>
           ))}
