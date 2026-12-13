@@ -13,8 +13,16 @@ export default function RegisterPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
+    
+    // التحقق من صيغة رقم الهاتف (يبدأ بـ + أو 00 ويحتوي على أرقام فقط)
+    const phoneRegex = /^(\+|00)[0-9]{7,15}$/;
+    if (!phoneRegex.test(formData.phone)) {
+      setError('الرجاء إدخال رقم هاتف صحيح مع رمز الدولة (مثال: +96176123456)');
+      return;
+    }
+
+    setLoading(true);
     
     try {
       const res = await fetch('/api/auth/register', {
@@ -38,8 +46,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex font-sans bg-white">
-      {/* النصف الأيمن: الفورم */}
+    <div className="min-h-screen flex font-sans bg-white" dir="rtl">
       <div className="w-full md:w-1/2 flex items-center justify-center p-8">
         <div className="max-w-md w-full">
           <Link href="/" className="text-3xl font-extrabold text-blue-600 mb-8 block">متاجر | Mtajer</Link>
@@ -70,8 +77,9 @@ export default function RegisterPage() {
               <label className="block text-sm font-bold text-gray-700 mb-1">رقم الهاتف (مع رمز الدولة)</label>
               <div className="relative">
                 <Phone className="absolute right-3 top-3.5 text-gray-400" size={18} />
-                <input type="tel" required dir="ltr" className="w-full pr-9 p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-left text-sm" placeholder="+961 76 123 456" onChange={e => setFormData({...formData, phone: e.target.value})} />
+                <input type="tel" required dir="ltr" className="w-full pr-9 p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-left text-sm font-mono" placeholder="+961 76 123 456" onChange={e => setFormData({...formData, phone: e.target.value})} />
               </div>
+              <p className="text-xs text-gray-400 mt-1">يجب أن يبدأ بـ + أو 00 (مثال: +96176123456)</p>
             </div>
 
             <div>
@@ -99,7 +107,6 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      {/* النصف الأيسر: الصورة */}
       <div className="hidden md:flex w-1/2 bg-blue-900 relative items-center justify-center overflow-hidden">
         <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&q=80" className="absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-overlay" alt="Register" />
         <div className="absolute inset-0 bg-gradient-to-t from-blue-900/90 to-transparent"></div>

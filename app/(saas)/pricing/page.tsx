@@ -3,9 +3,9 @@ import PricingButton from './PricingButton';
 
 export default function PricingPage() {
   const plans = [
-    { name: 'الباقة المجانية', id: 'FREE', price: '0', features: ['متجر واحد', '10 منتجات', 'قالب أساسي'], color: 'bg-gray-100' },
-    { name: 'الباقة الاحترافية', id: 'PRO', price: '29', features: ['متجر واحد', 'منتجات غير محدودة', 'كل الـ 18 قالب', 'دعم فني'], color: 'bg-blue-600 text-white', popular: true },
-    { name: 'باقة الأعمال', id: 'BUSINESS', price: '99', features: ['متاجر غير محدودة', 'كل الـ 18 قالب', 'ربط الدومين الخاص', 'أولوية الدعم'], color: 'bg-gray-900 text-white' }
+    { name: 'الباقة المجانية', id: 'FREE', price: '0', features: ['متجر واحد', '10 منتجات', 'قالب أساسي', 'مدة التفعيل: 15 يوم تجريبي'], color: 'bg-gray-100' },
+    { name: 'الباقة الاحترافية', id: 'PRO', price: '29', features: ['متجر واحد', '100 منتج', 'كل الـ 18 قالب', 'دعم فني', 'مدة الاشتراك: شهر'], color: 'bg-blue-600 text-white', popular: true },
+    { name: 'باقة الأعمال', id: 'BUSINESS', price: '99', features: ['متاجر غير محدودة', 'كل الـ 18 قالب', 'ربط الدومين الخاص', 'أولوية الدعم', 'مدة الاشتراك: شهر'], color: 'bg-gray-900 text-white' }
   ];
 
   return (
