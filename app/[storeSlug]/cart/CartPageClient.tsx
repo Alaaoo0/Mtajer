@@ -1,16 +1,21 @@
 'use client';
-import { useState, useEffect } from 'react';
 import { useCart } from '@/components/shared/CartContext';
 import { Trash2, ArrowRight, ShieldCheck, Banknote, CreditCard } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
 import SuccessModal from '@/components/shared/SuccessModal';
 
-export default function CartPageClient({ storeSlug, primaryColor, paymentDetails, shippingRates, storePhone }: { storeSlug: string, primaryColor: string, paymentDetails: string, shippingRates: string, storePhone: string }) {
+export default function CartPageClient({ storeSlug, primaryColor, paymentDetails, shippingRates, storePhone, initialCustomer }: { storeSlug: string, primaryColor: string, paymentDetails: string, shippingRates: string, storePhone: string, initialCustomer: any }) {
   const { cart, removeFromCart, total, clearCart } = useCart();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const [formData, setFormData] = useState({ name: '', phone: '', address: '', city: '' });
+  const [formData, setFormData] = useState({ 
+    name: initialCustomer?.name || '', 
+    phone: initialCustomer?.phone || '', 
+    address: '', 
+    city: '' 
+  });
   const [paymentMethod, setPaymentMethod] = useState('COD');
   const [error, setError] = useState('');
   const [showSuccess, setShowSuccess] = useState(false);
@@ -97,7 +102,7 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
                       <div key={item.id} className="flex items-center gap-3 md:gap-4 border-b pb-3 md:pb-4 last:border-0 last:pb-0">
                         <img src={item.image} alt={item.name} className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-lg" />
                         <div className="flex-1">
-                          <h4 className="font-bold text-gray-800 text-sm md:text-base">{item.name}</h4>
+                          <h4 className="font-bold text-gray-800 text-sm md:text-base">{item.name} {item.variantName && <span className="text-xs text-gray-500 block">({item.variantName})</span>}</h4>
                           <p className="font-bold text-sm md:text-base" style={{ color: primaryColor }}>{item.price.toLocaleString()} ل.ل</p>
                           <p className="text-xs md:text-sm text-gray-500">الكمية: {item.quantity}</p>
                         </div>
