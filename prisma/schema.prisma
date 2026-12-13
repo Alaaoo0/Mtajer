@@ -115,6 +115,7 @@ model Order {
   customerAddress String      @default("")
   city            String?     
   shippingCost    Float       @default(0) 
+  discount        Float       @default(0)
   createdAt       DateTime    @default(now())
   items           OrderItem[]
 }

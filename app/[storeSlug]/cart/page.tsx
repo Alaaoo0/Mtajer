@@ -6,11 +6,13 @@ import { decrypt } from '@/lib/auth';
 
 export default async function CartPage({ params }: { params: Promise<{ storeSlug: string }> }) {
   const { storeSlug } = await params;
-  const store = await db.store.findUnique({ where: { slug: storeSlug } });
+  const store = await db.store.findUnique({ 
+    where: { slug: storeSlug },
+    include: { owner: true } // <--- هون السر، جبنا بيانات صاحب المتجر
+  });
   
   if (!store) notFound();
 
-  // جلب بيانات الزبون إذا مسجل دخول
   const session = (await cookies()).get('customer_session')?.value;
   let customerData = null;
   
@@ -29,7 +31,7 @@ export default async function CartPage({ params }: { params: Promise<{ storeSlug
     primaryColor={store.primaryColor || '#2563eb'} 
     paymentDetails={store.paymentDetails || ''}
     shippingRates={store.shippingRates || ''}
-    storePhone={store.owner ? '96176123456' : ''} 
+    storePhone={store.owner.phone || ''} // <--- هون بنبعت رقم صاحب المتجر
     initialCustomer={customerData}
   />;
 }

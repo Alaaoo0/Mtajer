@@ -1,11 +1,20 @@
 'use client';
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
-type CartItem = { id: string; name: string; price: number; image: string; quantity: number; };
+type CartItem = { 
+  id: string; 
+  name: string; 
+  price: number; 
+  image: string; 
+  quantity: number; 
+  variantId?: string; 
+  variantName?: string; 
+};
+
 type CartContextType = {
   cart: CartItem[];
   addToCart: (product: any) => void;
-  removeFromCart: (id: string) => void;
+  removeFromCart: (id: string, variantId?: string) => void;
   clearCart: () => void;
   total: number;
 };
@@ -16,14 +25,12 @@ export function CartProvider({ children, storeSlug }: { children: ReactNode, sto
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // تحميل السلة من الـ Local Storage عند بدء التشغيل
   useEffect(() => {
     const savedCart = localStorage.getItem(`cart_${storeSlug}`);
     if (savedCart) setCart(JSON.parse(savedCart));
     setIsLoaded(true);
   }, [storeSlug]);
 
-  // حفظ السلة في الـ Local Storage عند كل تغيير
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem(`cart_${storeSlug}`, JSON.stringify(cart));
@@ -32,16 +39,32 @@ export function CartProvider({ children, storeSlug }: { children: ReactNode, sto
 
   const addToCart = (product: any) => {
     setCart((prev) => {
-      const existing = prev.find((item) => item.id === product.id);
+      const existing = prev.find((item) => 
+        item.id === product.id && item.variantId === product.variantId
+      );
       if (existing) {
-        return prev.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item);
+        return prev.map((item) => 
+          item.id === product.id && item.variantId === product.variantId 
+            ? { ...item, quantity: item.quantity + 1 } 
+            : item
+        );
       }
-      return [...prev, { id: product.id, name: product.name, price: product.price, image: product.image, quantity: 1 }];
+      return [...prev, { 
+        id: product.id, 
+        name: product.name, 
+        price: product.price, 
+        image: product.image, 
+        quantity: 1,
+        variantId: product.variantId,
+        variantName: product.variantName
+      }];
     });
   };
 
-  const removeFromCart = (id: string) => {
-    setCart((prev) => prev.filter((item) => item.id !== id));
+  const removeFromCart = (id: string, variantId?: string) => {
+    setCart((prev) => prev.filter((item) => 
+      !(item.id === id && item.variantId === variantId)
+    ));
   };
 
   const clearCart = () => setCart([]);
