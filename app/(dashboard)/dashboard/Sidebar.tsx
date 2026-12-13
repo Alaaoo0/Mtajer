@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Package, ShoppingCart, Settings, ExternalLink, BarChart2, Tag, LayoutTemplate, Layers, Lock, UserCircle, Users, Menu } from 'lucide-react';
+import { Package, ShoppingCart, Settings, ExternalLink, BarChart2, Tag, LayoutTemplate, Layers, UserCircle, Users, LogOut } from 'lucide-react';
 import LogoutButton from '@/components/shared/LogoutButton';
 
 export default function Sidebar({ store, pendingOrdersCount }: { store: any, pendingOrdersCount: number }) {
@@ -26,7 +26,7 @@ export default function Sidebar({ store, pendingOrdersCount }: { store: any, pen
         <h1 className="text-xl font-extrabold text-gray-800 truncate">{store.name}</h1>
       </div>
       
-      {/* على الموبايل: شريط أفقي بيتسحب. على الكمبيوتر: قائمة عمودية */}
+      {/* شريط التنقل (أفقي على الموبايل، عمودي على الكمبيوتر) */}
       <div className="flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-x-visible pb-2 md:pb-0 scrollbar-hide">
         {links.map((link) => {
           const isActive = pathname === link.href;
@@ -47,8 +47,22 @@ export default function Sidebar({ store, pendingOrdersCount }: { store: any, pen
             </Link>
           );
         })}
+        
+        {/* أزرار الزيارة والخروج (تظهر على الموبايل فقط كأيقونات إضافية بالشريط) */}
+        <Link 
+          href={`/${store.slug}`} 
+          target="_blank" 
+          className="flex-shrink-0 flex items-center gap-2 p-3 rounded-xl font-bold text-green-600 bg-green-50 hover:bg-green-100 transition md:hidden"
+        >
+          <ExternalLink size={20} /> <span className="text-sm">زيارة المتجر</span>
+        </Link>
+        
+        <div className="flex-shrink-0 flex items-center justify-center p-1 md:hidden">
+          <LogoutButton />
+        </div>
       </div>
       
+      {/* أزرار الزيارة والخروج (تظهر على الكمبيوتر فقط) */}
       <div className="hidden md:flex mt-auto pt-6 flex-col gap-2 border-t border-gray-100">
         <Link href={`/${store.slug}`} target="_blank" className="flex items-center justify-center gap-2 p-3 bg-gray-900 text-white rounded-xl font-bold hover:bg-black transition shadow-md">
           <ExternalLink size={18} /> زيارة المتجر

@@ -19,6 +19,7 @@ export default async function StorePage({ params }: { params: Promise<{ storeSlu
   
   const isExpired = storeData.planExpiresAt && new Date(storeData.planExpiresAt) < new Date();
   
+  // فحص إذا المتجر مجمد أو انتهى اشتراكه
   if (!storeData.isActive || isExpired) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 text-center p-4" dir="rtl">
@@ -29,15 +30,18 @@ export default async function StorePage({ params }: { params: Promise<{ storeSlu
     );
   }
 
-  // جلب كل الأقسام الفريدة من الداتا بيز
-  const uniqueCategories = await db.product.findMany({
-    where: { storeId: storeData.id },
-    select: { category: true },
-    distinct: ['category'],
-  });
-  const initialCategories = uniqueCategories.map(c => c.category).filter(Boolean);
+  // فحص إذا التاجر قفل المتجر بنفسه (الزر اللي بلوحة التحكم)
+  if (!storeData.isOpen) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 text-center p-4" dir="rtl">
+        <div className="text-6xl mb-4">🔒</div>
+        <h1 className="text-3xl font-extrabold text-gray-800 mb-2">المتجر مغلق مؤقتاً</h1>
+        <p className="text-gray-500 max-w-md">نعتذر منك، المتجر مغلق حالياً. يرجى العودة لاحقاً لتتمكن من التسوق.</p>
+      </div>
+    );
+  }
 
   const totalProductsCount = await db.product.count({ where: { storeId: storeData.id } });
 
-  return <StoreClient initialStoreData={storeData} storeSlug={storeSlug} totalProductsCount={totalProductsCount} initialCategories={initialCategories} />;
+  return <StoreClient initialStoreData={storeData} storeSlug={storeSlug} totalProductsCount={totalProductsCount} />;
 }
