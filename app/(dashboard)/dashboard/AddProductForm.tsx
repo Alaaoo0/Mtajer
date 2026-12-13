@@ -8,6 +8,7 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
   const [isOpen, setIsOpen] = useState(false);
   const [formData, setFormData] = useState({ name: '', price: '', description: '', category: '', stock: '10' });
   const [imageBase64, setImageBase64] = useState('');
+  const [extraImages, setExtraImages] = useState<string[]>([]);
   const [variants, setVariants] = useState<{name: string, stock: string, priceDiff: string}[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -24,27 +25,41 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
     );
   }
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 500;
-          const scaleSize = MAX_WIDTH / img.width;
-          canvas.width = MAX_WIDTH;
-          canvas.height = img.height * scaleSize;
-          const ctx = canvas.getContext('2d');
-          ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressedBase64 = canvas.toDataURL('image/webp', 0.6);
-          setImageBase64(compressedBase64);
-        };
-        img.src = event.target?.result as string;
+  const compressImage = (file: File, callback: (base64: string) => void) => {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 600;
+        const scaleSize = MAX_WIDTH / img.width;
+        canvas.width = MAX_WIDTH;
+        canvas.height = img.height * scaleSize;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas.toDataURL('image/webp', 0.6));
       };
-      reader.readAsDataURL(file);
+      img.src = event.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleMainImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) compressImage(file, setImageBase64);
+  };
+
+  const handleExtraImages = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files) {
+      Array.from(files).slice(0, 4).forEach(file => {
+        compressImage(file, (base64) => setExtraImages(prev => [...prev, base64]));
+      });
     }
+  };
+
+  const removeExtraImage = (index: number) => {
+    setExtraImages(prev => prev.filter((_, i) => i !== index));
   };
 
   const addVariant = () => setVariants([...variants, { name: '', stock: '0', priceDiff: '0' }]);
@@ -70,7 +85,12 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
       const res = await fetch('/api/products', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, image: imageBase64 || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80', variants })
+        body: JSON.stringify({ 
+          ...formData, 
+          image: imageBase64 || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80', 
+          images: extraImages,
+          variants 
+        })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'حدث خطأ');
@@ -79,6 +99,7 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
       setIsOpen(false);
       setFormData({ name: '', price: '', description: '', category: '', stock: '10' });
       setImageBase64('');
+      setExtraImages([]);
       setVariants([]);
       router.refresh();
     } catch (err: any) {
@@ -112,23 +133,35 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
               <input type="number" placeholder="150000" required value={formData.price} onChange={e => setFormData({...formData, price: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
             </div>
             <div>
-              <label className="block text-sm font-bold text-gray-700 mb-1">الكمية بالمخزون</label>
+              <label className="block text-sm font-bold text-gray-700 mb-1">الكمية</label>
               <input type="number" placeholder="10" required value={formData.stock} onChange={e => setFormData({...formData, stock: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
             </div>
           </div>
           
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-1">القسم *</label>
-            <input type="text" placeholder="إلكترونيات، عطور..." required value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
+            <input type="text" placeholder="إلكترونيات..." required value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-1">صورة المنتج</label>
-            <input type="file" accept="image/*" onChange={handleImageUpload} className="w-full p-2 border border-gray-200 rounded-lg text-sm bg-gray-50" />
+            <label className="block text-sm font-bold text-gray-700 mb-1">الصورة الرئيسية *</label>
+            <input type="file" accept="image/*" onChange={handleMainImage} className="w-full p-2 border border-gray-200 rounded-lg text-sm bg-gray-50" required />
             {imageBase64 && <img src={imageBase64} className="mt-2 h-20 w-20 object-cover rounded-lg border" alt="Preview" />}
           </div>
 
-          {/* قسم المقاسات والألوان */}
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-1">صور إضافية (حتى 4 صور)</label>
+            <input type="file" accept="image/*" multiple onChange={handleExtraImages} className="w-full p-2 border border-gray-200 rounded-lg text-sm bg-gray-50" />
+            <div className="flex gap-2 mt-2 flex-wrap">
+              {extraImages.map((img, i) => (
+                <div key={i} className="relative">
+                  <img src={img} className="h-16 w-16 object-cover rounded-lg border" alt={`Extra ${i}`} />
+                  <button type="button" onClick={() => removeExtraImage(i)} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-0.5"><X size={12}/></button>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="border-t pt-4">
             <div className="flex justify-between items-center mb-2">
               <label className="block text-sm font-bold text-gray-700">خيارات المنتج (مقاسات/ألوان)</label>
@@ -137,7 +170,7 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
             
             {variants.map((v, i) => (
               <div key={i} className="flex gap-2 mb-2 items-center">
-                <input type="text" placeholder="الاسم (مثال: أحمر - L)" value={v.name} onChange={e => updateVariant(i, 'name', e.target.value)} className="flex-1 p-2 border border-gray-200 rounded-lg text-sm" required />
+                <input type="text" placeholder="أحمر - L" value={v.name} onChange={e => updateVariant(i, 'name', e.target.value)} className="flex-1 p-2 border border-gray-200 rounded-lg text-sm" required />
                 <input type="number" placeholder="الكمية" value={v.stock} onChange={e => updateVariant(i, 'stock', e.target.value)} className="w-20 p-2 border border-gray-200 rounded-lg text-sm" required />
                 <button type="button" onClick={() => removeVariant(i)} className="text-red-500 p-2 hover:bg-red-50 rounded-lg"><X size={16}/></button>
               </div>

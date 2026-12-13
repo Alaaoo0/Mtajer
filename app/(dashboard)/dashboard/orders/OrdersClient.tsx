@@ -1,9 +1,10 @@
 'use client';
 import { useState, useMemo } from 'react';
-import { Package, Truck, CheckCircle, Clock, Banknote, CreditCard, ArrowRight } from 'lucide-react';
+import { Package, Truck, CheckCircle, Clock, Banknote, CreditCard, ArrowRight, Download } from 'lucide-react';
 import Link from 'next/link';
 import OrderStatusBtn from './OrderStatusBtn';
 import OrderFilters from './OrderFilters';
+import ExportButton from './ExportButton';
 
 export default function OrdersClient({ orders }: { orders: any[] }) {
   const [filterStatus, setFilterStatus] = useState('ALL');
@@ -34,9 +35,12 @@ export default function OrdersClient({ orders }: { orders: any[] }) {
   return (
     <div className="p-8 md:p-10 font-sans min-h-screen bg-slate-50" dir="rtl">
       <div className="flex justify-between items-center mb-8">
-        <div>
-          <h2 className="text-3xl font-black text-gray-900">إدارة الطلبات</h2>
-          <p className="text-gray-500 mt-1">إجمالي {orders.length} طلب</p>
+        <div className="flex items-center gap-4">
+          <div>
+            <h2 className="text-3xl font-black text-gray-900">إدارة الطلبات</h2>
+            <p className="text-gray-500 mt-1">إجمالي {orders.length} طلب</p>
+          </div>
+          <ExportButton />
         </div>
         <Link href="/dashboard" className="text-blue-600 flex items-center gap-2 font-bold hover:underline bg-blue-50 px-4 py-2 rounded-xl transition"><ArrowRight size={18} /> العودة للرئيسية</Link>
       </div>

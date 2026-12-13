@@ -84,6 +84,8 @@ model Product {
   description String?
   price       Float
   image       String   @db.Text
+  images      String?  @db.Text
+  images      String?  @db.Text
   category    String   @default("عام")
   stock       Int      @default(0) // الكمية بالمخزون
   storeId     String
