@@ -1,14 +1,16 @@
 @import "tailwindcss";
 
 @layer base {
-  body {
-    @apply bg-slate-50 text-slate-800;
+  html, body {
+    @apply bg-slate-50 text-slate-800 overflow-x-hidden;
+    max-width: 100vw;
   }
 }
 
 /* تخصيص شريط التمرير */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: #f1f5f9; 

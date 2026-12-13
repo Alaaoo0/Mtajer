@@ -36,10 +36,10 @@ export default async function StoreLayout({
   return (
     <WishlistProvider storeSlug={storeSlug}>
       <CartProvider storeSlug={storeSlug}>
-        <div className="min-h-screen flex flex-col font-sans bg-[#f8fafc]">
+        <div className="min-h-screen flex flex-col w-full max-w-[100vw] overflow-x-hidden font-sans bg-[#f8fafc]">
           <Toaster position="bottom-center" toastOptions={{ style: { fontFamily: 'inherit', fontWeight: 'bold' } }} />
           <Navbar storeName={store.name} storeSlug={storeSlug} logo={store.logo || undefined} primaryColor={store.primaryColor || undefined} />
-          <main className="flex-grow">
+          <main className="flex-grow w-full">
             {children}
           </main>
           <Footer storeName={store.name} />
