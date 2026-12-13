@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Store, CreditCard, ArrowLeftRight, Users, ShoppingCart, ShieldCheck, FileText, Settings } from 'lucide-react';
+import { LayoutDashboard, Store, CreditCard, ArrowLeftRight, Users, ShoppingCart, ShieldCheck, FileText, Settings, LogOut } from 'lucide-react';
 import LogoutButton from '@/components/shared/LogoutButton';
 
 export default function AdminSidebar() {
@@ -25,6 +25,7 @@ export default function AdminSidebar() {
         <h1 className="text-xl font-black tracking-wider">Mtajer | الإدارة</h1>
       </div>
       
+      {/* قائمة الروابط (شريط أفقي على الموبايل، عمودي على الكمبيوتر) */}
       <div className="flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-x-visible pb-2 md:pb-0 scrollbar-hide">
         {links.map((link) => {
           const isActive = pathname === link.href;
@@ -42,6 +43,10 @@ export default function AdminSidebar() {
             </Link>
           );
         })}
+        {/* زر تسجيل الخروج للموبايل */}
+        <div className="flex-shrink-0 md:hidden flex items-center justify-center p-3 text-red-400 hover:bg-slate-800 rounded-xl transition-all">
+          <LogoutButton />
+        </div>
       </div>
 
       <div className="hidden md:flex mt-auto flex-col gap-2 border-t border-slate-800 pt-4">
