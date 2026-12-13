@@ -2,15 +2,21 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { Plus, X } from 'lucide-react';
+import { Plus, X, Image as ImageIcon, Loader2, Wand2 } from 'lucide-react';
 
 export default function AddProductForm({ currentCount, limit, plan }: { currentCount: number, limit: number, plan: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [formData, setFormData] = useState({ name: '', price: '', description: '', category: '', stock: '10' });
-  const [imageBase64, setImageBase64] = useState('');
-  const [extraImages, setExtraImages] = useState<string[]>([]);
+  const [imageUrl, setImageUrl] = useState('');
+  const [extraImagesUrls, setExtraImagesUrls] = useState<string[]>([]);
   const [variants, setVariants] = useState<{name: string, stock: string, priceDiff: string}[]>([]);
+  
+  // لحالة مولد الخيارات
+  const [sizes, setSizes] = useState('');
+  const [colors, setColors] = useState('');
+
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const router = useRouter();
 
@@ -25,44 +31,79 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
     );
   }
 
-  const compressImage = (file: File, callback: (base64: string) => void) => {
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 600;
-        const scaleSize = MAX_WIDTH / img.width;
-        canvas.width = MAX_WIDTH;
-        canvas.height = img.height * scaleSize;
-        const ctx = canvas.getContext('2d');
-        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
-        callback(canvas.toDataURL('image/webp', 0.6));
-      };
-      img.src = event.target?.result as string;
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleMainImage = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) compressImage(file, setImageBase64);
-  };
-
-  const handleExtraImages = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (files) {
-      Array.from(files).slice(0, 4).forEach(file => {
-        compressImage(file, (base64) => setExtraImages(prev => [...prev, base64]));
+  // دالة ضغط ورفع الصورة
+  const handleUpload = async (file: File, isMain: boolean) => {
+    setUploading(true);
+    try {
+      // 1. ضغط الصورة
+      const base64 = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const MAX_WIDTH = 600;
+            const scaleSize = MAX_WIDTH / img.width;
+            canvas.width = MAX_WIDTH;
+            canvas.height = img.height * scaleSize;
+            const ctx = canvas.getContext('2d');
+            ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/webp', 0.7));
+          };
+          img.src = e.target?.result as string;
+        };
+        reader.readAsDataURL(file);
       });
+
+      // 2. رفعها للـ API
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: base64 })
+      });
+      const data = await res.json();
+
+      if (data.url) {
+        if (isMain) setImageUrl(data.url);
+        else setExtraImagesUrls(prev => [...prev, data.url]);
+        toast.success('تم رفع الصورة بنجاح!');
+      } else {
+        toast.error('فشل الرفع، تأكد من API Key');
+      }
+    } catch (e) {
+      toast.error('حدث خطأ أثناء الرفع');
+    } finally {
+      setUploading(false);
     }
   };
 
-  const removeExtraImage = (index: number) => {
-    setExtraImages(prev => prev.filter((_, i) => i !== index));
+  // دالة توليد الخيارات
+  const generateVariants = () => {
+    const sizeList = sizes.split(',').map(s => s.trim()).filter(Boolean);
+    const colorList = colors.split(',').map(c => c.trim()).filter(Boolean);
+    
+    let newVariants: {name: string, stock: string, priceDiff: string}[] = [];
+    
+    if (sizeList.length > 0 && colorList.length > 0) {
+      colorList.forEach(color => {
+        sizeList.forEach(size => {
+          newVariants.push({ name: `${color} - ${size}`, stock: '0', priceDiff: '0' });
+        });
+      });
+    } else if (sizeList.length > 0) {
+      newVariants = sizeList.map(size => ({ name: size, stock: '0', priceDiff: '0' }));
+    } else if (colorList.length > 0) {
+      newVariants = colorList.map(color => ({ name: color, stock: '0', priceDiff: '0' }));
+    }
+
+    if (newVariants.length > 0) {
+      setVariants(newVariants);
+      toast.success(`تم توليد ${newVariants.length} خيار!`);
+    } else {
+      toast.error('اكتب مقاس أو لون أولاً');
+    }
   };
 
-  const addVariant = () => setVariants([...variants, { name: '', stock: '0', priceDiff: '0' }]);
   const removeVariant = (index: number) => setVariants(variants.filter((_, i) => i !== index));
   const updateVariant = (index: number, field: string, value: string) => {
     const newVariants = [...variants];
@@ -75,6 +116,11 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
     setLoading(true);
     setError('');
     
+    if(!imageUrl) {
+      setError('الرجاء رفع الصورة الرئيسية أولاً');
+      setLoading(false);
+      return;
+    }
     if(!formData.category.trim()) {
        setError('الرجاء إدخال القسم');
        setLoading(false);
@@ -87,8 +133,8 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
           ...formData, 
-          image: imageBase64 || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80', 
-          images: extraImages,
+          image: imageUrl, 
+          images: extraImagesUrls,
           variants 
         })
       });
@@ -98,9 +144,11 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
       toast.success('تمت إضافة المنتج بنجاح!');
       setIsOpen(false);
       setFormData({ name: '', price: '', description: '', category: '', stock: '10' });
-      setImageBase64('');
-      setExtraImages([]);
+      setImageUrl('');
+      setExtraImagesUrls([]);
       setVariants([]);
+      setSizes('');
+      setColors('');
       router.refresh();
     } catch (err: any) {
       setError(err.message);
@@ -143,36 +191,56 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
             <input type="text" placeholder="إلكترونيات..." required value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
           </div>
 
-          <div>
-            <label className="block text-sm font-bold text-gray-700 mb-1">الصورة الرئيسية *</label>
-            <input type="file" accept="image/*" onChange={handleMainImage} className="w-full p-2 border border-gray-200 rounded-lg text-sm bg-gray-50" required />
-            {imageBase64 && <img src={imageBase64} className="mt-2 h-20 w-20 object-cover rounded-lg border" alt="Preview" />}
+          {/* رفع الصورة الرئيسية */}
+          <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2"><ImageIcon size={16}/> الصورة الرئيسية *</label>
+            <input type="file" accept="image/*" onChange={(e) => { if (e.target.files?.[0]) handleUpload(e.target.files[0], true); }} className="w-full text-sm mb-2" />
+            
+            {uploading && <div className="text-blue-600 text-xs font-bold flex items-center gap-1"><Loader2 size={14} className="animate-spin"/> جاري الرفع...</div>}
+            
+            {imageUrl && (
+              <div className="mt-2 flex items-center gap-3 bg-white p-2 rounded-lg border border-gray-100">
+                <img src={imageUrl} className="h-12 w-12 object-cover rounded-md" alt="Preview" />
+                <input type="text" value={imageUrl} readOnly className="text-xs text-gray-500 bg-transparent outline-none w-full text-left" dir="ltr" />
+              </div>
+            )}
           </div>
 
-          <div>
-            <label className="block text-sm font-bold text-gray-700 mb-1">صور إضافية (حتى 4 صور)</label>
-            <input type="file" accept="image/*" multiple onChange={handleExtraImages} className="w-full p-2 border border-gray-200 rounded-lg text-sm bg-gray-50" />
+          {/* رفع صور إضافية */}
+          <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <label className="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2"><ImageIcon size={16}/> صور إضافية (حتى 4 صور)</label>
+            <input type="file" accept="image/*" multiple onChange={(e) => {
+               if (e.target.files) {
+                 Array.from(e.target.files).slice(0, 4).forEach(file => handleUpload(file, false));
+               }
+            }} className="w-full text-sm mb-2" />
+            
             <div className="flex gap-2 mt-2 flex-wrap">
-              {extraImages.map((img, i) => (
-                <div key={i} className="relative">
-                  <img src={img} className="h-16 w-16 object-cover rounded-lg border" alt={`Extra ${i}`} />
-                  <button type="button" onClick={() => removeExtraImage(i)} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-0.5"><X size={12}/></button>
+              {extraImagesUrls.map((url, i) => (
+                <div key={i} className="relative group">
+                  <img src={url} className="h-16 w-16 object-cover rounded-lg border shadow-sm" alt={`Extra ${i}`} />
+                  <button type="button" onClick={() => setExtraImagesUrls(prev => prev.filter((_, index) => index !== i))} className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition"><X size={12}/></button>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="border-t pt-4">
-            <div className="flex justify-between items-center mb-2">
-              <label className="block text-sm font-bold text-gray-700">خيارات المنتج (مقاسات/ألوان)</label>
-              <button type="button" onClick={addVariant} className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-md font-bold flex items-center gap-1 transition"><Plus size={14}/> إضافة خيار</button>
+          {/* مولد الخيارات */}
+          <div className="border-t border-gray-200 pt-4 mt-4">
+            <label className="block text-sm font-bold text-gray-700 mb-2">مولد الخيارات (مقاسات / ألوان)</label>
+            <div className="grid grid-cols-2 gap-3 mb-3">
+              <input type="text" placeholder="المقاسات (S, M, L)" value={sizes} onChange={e => setSizes(e.target.value)} className="p-2 border border-gray-200 rounded-lg text-sm" />
+              <input type="text" placeholder="الألوان (أحمر, أزرق)" value={colors} onChange={e => setColors(e.target.value)} className="p-2 border border-gray-200 rounded-lg text-sm" />
             </div>
+            <button type="button" onClick={generateVariants} className="w-full bg-purple-100 text-purple-700 py-2 rounded-lg font-bold text-sm flex items-center justify-center gap-2 hover:bg-purple-200 transition mb-4">
+              <Wand2 size={16} /> توليد الخيارات أوتوماتيك
+            </button>
             
             {variants.map((v, i) => (
-              <div key={i} className="flex gap-2 mb-2 items-center">
-                <input type="text" placeholder="أحمر - L" value={v.name} onChange={e => updateVariant(i, 'name', e.target.value)} className="flex-1 p-2 border border-gray-200 rounded-lg text-sm" required />
-                <input type="number" placeholder="الكمية" value={v.stock} onChange={e => updateVariant(i, 'stock', e.target.value)} className="w-20 p-2 border border-gray-200 rounded-lg text-sm" required />
-                <button type="button" onClick={() => removeVariant(i)} className="text-red-500 p-2 hover:bg-red-50 rounded-lg"><X size={16}/></button>
+              <div key={i} className="flex gap-2 mb-2 items-center bg-gray-50 p-2 rounded-lg border border-gray-100">
+                <span className="flex-1 text-sm font-bold text-gray-800">{v.name}</span>
+                <input type="number" placeholder="الكمية" value={v.stock} onChange={e => updateVariant(i, 'stock', e.target.value)} className="w-20 p-1.5 border border-gray-200 rounded-md text-sm text-center" required />
+                <button type="button" onClick={() => removeVariant(i)} className="text-red-500 p-1 hover:bg-red-100 rounded-md"><X size={16}/></button>
               </div>
             ))}
           </div>
@@ -185,7 +253,7 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
         
         <div className="flex justify-end gap-2">
           <button type="button" onClick={() => setIsOpen(false)} className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg font-bold">إلغاء</button>
-          <button type="submit" disabled={loading} className="px-6 py-2 bg-blue-600 text-white rounded-lg font-bold disabled:opacity-50">{loading ? 'جاري الحفظ...' : 'حفظ المنتج'}</button>
+          <button type="submit" disabled={loading || uploading} className="px-6 py-2 bg-blue-600 text-white rounded-lg font-bold disabled:opacity-50">{loading ? 'جاري الحفظ...' : 'حفظ المنتج'}</button>
         </div>
       </form>
     </div>
