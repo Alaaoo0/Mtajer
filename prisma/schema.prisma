@@ -8,46 +8,46 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  password  String
-  name      String
-  phone     String?  
+  id           String   @id @default(cuid())
+  email        String   @unique
+  password     String
+  name         String
+  phone        String?  
   isVerified   Boolean  @default(false)
   otpCode      String?
-  role      String   @default("MERCHANT")
-  store     Store?
-  createdAt DateTime @default(now())
+  role         String   @default("MERCHANT")
+  store        Store?
+  createdAt    DateTime @default(now())
 }
 
 model Store {
-  id             String   @id @default(cuid())
-  name           String
-  slug           String   @unique
-  description    String?  @default("أفضل تشكيلة عصرية بأسعار تنافسية")
-  templateId     String   @default("classic")
-  logo           String?  @db.Text
-  primaryColor   String?  @default("#2563eb")
-  isActive       Boolean  @default(false) 
-  isOpen         Boolean  @default(true)
-  plan           String   @default("FREE")
-  planExpiresAt  DateTime?
-  paymentDetails String?  @db.Text 
-  shippingRates  String?  @db.Text 
-  openingHours   String?  @db.Text
-  deliveryInfo   String?  @db.Text
-  whatsappNumber String?  @db.Text
-  whishNumber    String?  @db.Text
-  totalProductsCreated Int @default(0)
-  ownerId        String   @unique
-  owner          User     @relation(fields: [ownerId], references: [id])
-  products       Product[]
-  orders         Order[]
-  coupons        Coupon[]
-  paymentRequests PaymentRequest[]
-  sections       Section[]
-  customers      Customer[]
-  createdAt      DateTime @default(now())
+  id                   String   @id @default(cuid())
+  name                 String
+  slug                 String   @unique
+  description          String?  @default("أفضل تشكيلة عصرية بأسعار تنافسية")
+  templateId           String   @default("classic")
+  logo                 String?  @db.Text
+  primaryColor         String?  @default("#2563eb")
+  isActive             Boolean  @default(false) 
+  isOpen               Boolean  @default(true)
+  plan                 String   @default("FREE")
+  planExpiresAt        DateTime?
+  paymentDetails       String?  @db.Text 
+  shippingRates        String?  @db.Text 
+  openingHours         String?  @db.Text
+  deliveryInfo         String?  @db.Text
+  whatsappNumber       String?  @db.Text
+  whishNumber          String?  @db.Text
+  totalProductsCreated Int      @default(0)
+  ownerId              String   @unique
+  owner                User     @relation(fields: [ownerId], references: [id])
+  products             Product[]
+  orders               Order[]
+  coupons              Coupon[]
+  paymentRequests      PaymentRequest[]
+  sections             Section[]
+  customers            Customer[]
+  createdAt            DateTime @default(now())
 }
 
 model Customer {
@@ -123,15 +123,15 @@ model Order {
 }
 
 model OrderItem {
-  id        String  @id @default(cuid())
-  orderId   String
-  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId String
-  product   Product @relation(fields: [productId], references: [id])
-  variantId String? 
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product @relation(fields: [productId], references: [id])
+  variantId   String? 
   variantName String? 
-  quantity  Int
-  price     Float
+  quantity    Int
+  price       Float
 }
 
 model Coupon {
@@ -154,16 +154,6 @@ model Review {
   createdAt DateTime @default(now())
 }
 
-model BlogPost {
-  id        String   @id @default(cuid())
-  title     String
-  slug      String   @unique
-  content   String   @db.Text
-  image     String?  @db.Text
-  published Boolean  @default(false)
-  createdAt DateTime @default(now())
-}
-
 model PaymentRequest {
   id            String   @id @default(cuid())
   storeId       String
@@ -175,10 +165,14 @@ model PaymentRequest {
   createdAt     DateTime @default(now())
 }
 
-model Setting {
-  id    String @id @default(cuid())
-  key   String @unique
-  value String
+model BlogPost {
+  id        String   @id @default(cuid())
+  title     String
+  slug      String   @unique
+  content   String   @db.Text
+  image     String?  @db.Text
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
 }
 
 model Setting {
