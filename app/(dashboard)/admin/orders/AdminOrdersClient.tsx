@@ -2,7 +2,7 @@
 import { useState, useMemo } from 'react';
 import { Package, Truck, CheckCircle, Clock, Store, Search } from 'lucide-react';
 
-export default function AdminOrdersClient({ orders }: { orders: any[] }) {
+export default function AdminOrdersClient({ orders, usdRate }: { orders: any[], usdRate: number }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState('ALL');
 
@@ -38,13 +38,12 @@ export default function AdminOrdersClient({ orders }: { orders: any[] }) {
         </div>
       </div>
 
-      {/* شريط البحث والفلترة */}
       <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
           <Search className="absolute right-3 top-3 text-gray-400" size={20} />
           <input 
             type="text" 
-            placeholder="ابحث باسم الزبون، رقم الهاتف، اسم المتجر، أو رقم الطلب..." 
+            placeholder="ابحث باسم الزبون، رقم الهاتف، اسم المتجر..." 
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             className="w-full pr-10 p-2.5 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-sm"
@@ -74,7 +73,7 @@ export default function AdminOrdersClient({ orders }: { orders: any[] }) {
                   <th className="py-4 px-6 font-bold">الزبون</th>
                   <th className="py-4 px-6 font-bold">التاريخ</th>
                   <th className="py-4 px-6 font-bold">الحالة</th>
-                  <th className="py-4 px-6 font-bold">الإجمالي</th>
+                  <th className="py-4 px-6 font-bold">الإجمالي (USD)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -98,7 +97,7 @@ export default function AdminOrdersClient({ orders }: { orders: any[] }) {
                         {order.status === 'PENDING' ? <><Clock size={14}/> قيد المراجعة</> : order.status === 'SHIPPED' ? <><Truck size={14}/> تم الشحن</> : <><CheckCircle size={14}/> تم التوصيل</>}
                       </span>
                     </td>
-                    <td className="py-4 px-6 font-black text-gray-900">{order.total.toLocaleString()} <span className="text-xs text-gray-400">ل.ل</span></td>
+                    <td className="py-4 px-6 font-black text-green-600">${(order.total / usdRate).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                   </tr>
                 ))}
               </tbody>

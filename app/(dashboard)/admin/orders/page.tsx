@@ -11,7 +11,6 @@ export default async function AdminOrdersPage() {
 
   if (payload.role !== 'ADMIN') redirect('/dashboard');
 
-  // جلب كل الطلبات من كل المتاجر
   const orders = await db.order.findMany({
     include: { 
       store: true,
@@ -20,5 +19,8 @@ export default async function AdminOrdersPage() {
     orderBy: { createdAt: 'desc' }
   });
 
-  return <AdminOrdersClient orders={orders} />;
+  const rateSetting = await db.setting.findUnique({ where: { key: 'usd_rate' } });
+  const usdRate = rateSetting ? parseFloat(rateSetting.value) : 89500;
+
+  return <AdminOrdersClient orders={orders} usdRate={usdRate} />;
 }

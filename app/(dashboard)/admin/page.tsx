@@ -6,8 +6,18 @@ export default async function AdminDashboard() {
   const totalStores = await db.store.count();
   const totalOrders = await db.order.count();
   
+  const rateSetting = await db.setting.findUnique({ where: { key: 'usd_rate' } });
+  const usdRate = rateSetting ? parseFloat(rateSetting.value) : 89500;
+
+  const approvedPayments = await db.paymentRequest.findMany({
+    where: { status: 'APPROVED' },
+    select: { amount: true }
+  });
+  const platformRevenue = approvedPayments.reduce((sum, payment) => sum + payment.amount, 0);
+
   const allOrders = await db.order.findMany({ select: { total: true } });
-  const totalRevenue = allOrders.reduce((sum, order) => sum + order.total, 0);
+  const totalMerchantSalesLBP = allOrders.reduce((sum, order) => sum + order.total, 0);
+  const totalMerchantSalesUSD = totalMerchantSalesLBP / usdRate;
 
   const recentStores = await db.store.findMany({
     take: 5,
@@ -16,7 +26,7 @@ export default async function AdminDashboard() {
   });
 
   return (
-    <div className="p-8 md:p-10 font-sans min-h-screen bg-slate-50" dir="rtl">
+    <div className="p-6 md:p-10 font-sans min-h-screen bg-slate-50" dir="rtl">
       <div className="flex justify-between items-end mb-10">
         <div>
           <h1 className="text-3xl font-black text-gray-900">نظرة عامة على المنصة</h1>
@@ -55,8 +65,9 @@ export default async function AdminDashboard() {
         <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex items-center justify-between relative overflow-hidden group">
           <div className="absolute top-0 right-0 w-32 h-32 bg-yellow-50 rounded-bl-full -z-10 group-hover:scale-110 transition-transform"></div>
           <div>
-            <p className="text-gray-500 font-bold mb-1">حجم المبيعات الكلي</p>
-            <h2 className="text-3xl font-black text-gray-900">{totalRevenue.toLocaleString()} <span className="text-sm text-gray-400">ل.ل</span></h2>
+            <p className="text-gray-500 font-bold mb-1">أرباح المنصة</p>
+            <h2 className="text-3xl font-black text-gray-900">${platformRevenue.toLocaleString()}</h2>
+            <p className="text-xs text-green-600 font-bold mt-1">مبيعات التجار: ${totalMerchantSalesUSD.toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
           </div>
           <div className="bg-yellow-100 text-yellow-600 p-4 rounded-2xl"><DollarSign size={32} /></div>
         </div>
@@ -68,7 +79,7 @@ export default async function AdminDashboard() {
           <span className="bg-blue-100 text-blue-700 text-sm font-bold px-3 py-1 rounded-full">{totalStores} متجر</span>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-right">
+          <table className="w-full text-right min-w-[600px]">
             <thead>
               <tr className="bg-white text-gray-500 text-sm border-b border-gray-100">
                 <th className="py-4 px-6 font-bold">اسم المتجر</th>

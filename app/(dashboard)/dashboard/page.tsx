@@ -47,10 +47,14 @@ export default async function MerchantDashboard() {
     );
   }
 
+  const rateSetting = await db.setting.findUnique({ where: { key: 'usd_rate' } });
+  const usdRate = rateSetting ? parseFloat(rateSetting.value) : 89500;
+
   const totalOrdersCount = await db.order.count({ where: { storeId: store.id } });
-  const pendingOrdersCount = await db.order.count({ where: { storeId: store.id, status: 'PENDING' } }); // عدد الطلبات الجديدة
+  const pendingOrdersCount = await db.order.count({ where: { storeId: store.id, status: 'PENDING' } });
   const totalRevenueData = await db.order.aggregate({ where: { storeId: store.id }, _sum: { total: true } });
-  const totalRevenue = totalRevenueData._sum.total || 0;
+  const totalRevenueLBP = totalRevenueData._sum.total || 0;
+  const totalRevenueUSD = totalRevenueLBP / usdRate;
   const productLimit = store.plan === "FREE" ? 10 : store.plan === "PRO" ? 100 : 999999;
 
   return (
@@ -58,7 +62,7 @@ export default async function MerchantDashboard() {
       <Toaster position="bottom-center" />
       <Sidebar store={store} pendingOrdersCount={pendingOrdersCount} />
       
-      <main className="flex-1 p-8 md:p-10 overflow-y-auto h-screen">
+      <main className="flex-1 p-4 md:p-10 overflow-y-auto h-screen">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
           <div>
             <h2 className="text-3xl font-black text-gray-900">نظرة عامة</h2>
@@ -72,8 +76,8 @@ export default async function MerchantDashboard() {
             <div className="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-bl-full -z-10 group-hover:scale-110 transition-transform"></div>
             <div className="bg-green-100 text-green-600 p-4 rounded-2xl"><DollarSign size={28} /></div>
             <div>
-              <p className="text-gray-500 font-bold text-sm mb-1">إجمالي المبيعات</p>
-              <h3 className="text-2xl font-black text-gray-900">{totalRevenue.toLocaleString()} <span className="text-sm font-bold text-gray-400">ل.ل</span></h3>
+              <p className="text-gray-500 font-bold text-sm mb-1">إجمالي المبيعات (USD)</p>
+              <h3 className="text-2xl font-black text-gray-900">${totalRevenueUSD.toLocaleString(undefined, { maximumFractionDigits: 0 })}</h3>
             </div>
           </div>
           <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex items-center gap-4 relative overflow-hidden group">
@@ -140,7 +144,7 @@ export default async function MerchantDashboard() {
                       <p className="text-xs text-gray-500 flex items-center gap-1 mt-1"><Clock size={12}/> {new Date(o.createdAt).toLocaleDateString('ar-EG')}</p>
                     </div>
                     <div className="text-left">
-                      <p className="font-black text-sm text-gray-900">{o.total.toLocaleString()} ل.ل</p>
+                      <p className="font-black text-sm text-gray-900">${(o.total / usdRate).toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md mt-1 inline-block ${o.status === 'PENDING' ? 'bg-yellow-100 text-yellow-700' : o.status === 'SHIPPED' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>
                         {o.status === 'PENDING' ? 'قيد المراجعة' : o.status === 'SHIPPED' ? 'تم الشحن' : 'تم التوصيل'}
                       </span>
