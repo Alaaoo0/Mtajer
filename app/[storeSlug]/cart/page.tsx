@@ -26,13 +26,17 @@ export default async function CartPage({ params }: { params: Promise<{ storeSlug
     } catch (e) {}
   }
 
+  const rateSetting = await db.setting.findUnique({ where: { key: 'usd_rate' } });
+  const usdRate = rateSetting ? parseFloat(rateSetting.value) : 89500;
+
   return <CartPageClient 
     storeSlug={storeSlug} 
     primaryColor={store.primaryColor || '#2563eb'} 
     paymentDetails={store.paymentDetails || ''}
     whishNumber={store.whishNumber || ''}
     shippingRates={store.shippingRates || ''}
-    storePhone={store.whatsappNumber || store.owner.phone || ''} // الأولوية لرقم الواتساب
+    storePhone={store.whatsappNumber || store.owner.phone || ''}
     initialCustomer={customerData}
+    usdRate={usdRate}
   />;
 }

@@ -1,7 +1,7 @@
 import { ProductCard } from '@/components/shared/ProductCard';
 import { Zap, Cpu, MonitorSmartphone } from 'lucide-react';
 
-export default function VoltixTemplate({ storeData, storeSlug }: { storeData: any, storeSlug: string }) {
+export default function VoltixTemplate({ storeData, storeSlug, usdRate }: { storeData: any, storeSlug: string, usdRate: number }) {
   const color = storeData.primaryColor || '#06b6d4';
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-gray-300 flex flex-col font-sans">

@@ -22,11 +22,15 @@ export default async function ProductDetails({ params }: { params: Promise<{ sto
     take: 4
   });
 
+  const rateSetting = await db.setting.findUnique({ where: { key: 'usd_rate' } });
+  const usdRate = rateSetting ? parseFloat(rateSetting.value) : 89500;
+
   const avgRating = product.reviews.length > 0 
     ? (product.reviews.reduce((sum, r) => sum + r.rating, 0) / product.reviews.length).toFixed(1)
     : "5.0";
 
   const productImages: string[] = product.images ? JSON.parse(product.images) : [];
+  const priceInUSD = (product.price / usdRate).toFixed(2);
 
   return (
     <div className="min-h-screen bg-white font-sans pb-20" dir="rtl">
@@ -54,7 +58,7 @@ export default async function ProductDetails({ params }: { params: Promise<{ sto
               <span className="text-gray-500 text-sm">({product.reviews.length} تقييم)</span>
             </div>
 
-            <p className="text-4xl font-black mb-8 text-blue-600">{product.price.toLocaleString()} <span className="text-xl text-gray-500 font-bold">ل.ل</span></p>
+            <p className="text-4xl font-black mb-8 text-blue-600">${priceInUSD}</p>
             
             <p className="text-gray-600 leading-relaxed mb-8 text-lg border-t border-b py-6">
               {product.description || "هذا المنتج مصمم بعناية فائقة ليلبي احتياجاتك."}
@@ -69,7 +73,7 @@ export default async function ProductDetails({ params }: { params: Promise<{ sto
               </div>
             </div>
 
-            <AddToCartBtn product={product} variants={product.variants} />
+            <AddToCartBtn product={{...product, priceInUSD}} variants={product.variants} />
           </div>
         </div>
 
@@ -77,7 +81,7 @@ export default async function ProductDetails({ params }: { params: Promise<{ sto
           <div className="border-t pt-16 mb-16">
             <h2 className="text-2xl font-black text-gray-900 mb-8">منتجات مشابهة</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              {relatedProducts.map(p => <ProductCard key={p.id} product={p} />)}
+              {relatedProducts.map(p => <ProductCard key={p.id} product={p} usdRate={usdRate} />)}
             </div>
           </div>
         )}

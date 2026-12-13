@@ -19,7 +19,6 @@ export default async function StorePage({ params }: { params: Promise<{ storeSlu
   
   const isExpired = storeData.planExpiresAt && new Date(storeData.planExpiresAt) < new Date();
   
-  // فحص إذا المتجر مجمد أو انتهى اشتراكه
   if (!storeData.isActive || isExpired) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 text-center p-4" dir="rtl">
@@ -30,7 +29,6 @@ export default async function StorePage({ params }: { params: Promise<{ storeSlu
     );
   }
 
-  // فحص إذا التاجر قفل المتجر بنفسه (الزر اللي بلوحة التحكم)
   if (!storeData.isOpen) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 text-center p-4" dir="rtl">
@@ -41,7 +39,6 @@ export default async function StorePage({ params }: { params: Promise<{ storeSlu
     );
   }
 
-  // جلب كل الأقسام الفريدة من الداتا بيز
   const uniqueCategories = await db.product.findMany({
     where: { storeId: storeData.id },
     select: { category: true },
@@ -50,6 +47,9 @@ export default async function StorePage({ params }: { params: Promise<{ storeSlu
   const initialCategories = uniqueCategories.map(c => c.category).filter(Boolean);
 
   const totalProductsCount = await db.product.count({ where: { storeId: storeData.id } });
+  
+  const rateSetting = await db.setting.findUnique({ where: { key: 'usd_rate' } });
+  const usdRate = rateSetting ? parseFloat(rateSetting.value) : 89500;
 
   return (
     <StoreClient 
@@ -57,6 +57,7 @@ export default async function StorePage({ params }: { params: Promise<{ storeSlu
       storeSlug={storeSlug} 
       totalProductsCount={totalProductsCount} 
       initialCategories={initialCategories} 
+      usdRate={usdRate}
     />
   );
 }

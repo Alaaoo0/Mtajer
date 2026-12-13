@@ -1,6 +1,6 @@
 import { ProductCard } from '@/components/shared/ProductCard';
 
-export default function AbaqTemplate({ storeData, storeSlug }: { storeData: any, storeSlug: string }) {
+export default function AbaqTemplate({ storeData, storeSlug, usdRate }: { storeData: any, storeSlug: string, usdRate: number }) {
   const color = storeData.primaryColor || '#d4af37'; // ذهبي افتراضي
   return (
     <div className="min-h-screen bg-[#121212] text-white flex flex-col font-serif">

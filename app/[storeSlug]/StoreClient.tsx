@@ -1,10 +1,10 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { templateRegistry } from '@/templates/registry';
 import { Search, Loader2 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 
-export default function StoreClient({ initialStoreData, storeSlug, totalProductsCount, initialCategories }: { initialStoreData: any, storeSlug: string, totalProductsCount: number, initialCategories: string[] }) {
+export default function StoreClient({ initialStoreData, storeSlug, totalProductsCount, initialCategories, usdRate }: { initialStoreData: any, storeSlug: string, totalProductsCount: number, initialCategories: string[], usdRate: number }) {
   const searchParams = useSearchParams();
   const initialQ = searchParams.get('q') || '';
   
@@ -14,7 +14,6 @@ export default function StoreClient({ initialStoreData, storeSlug, totalProducts
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(initialStoreData.products.length < totalProductsCount);
 
-  // الدالة ديال جلب المنتجات
   const fetchProducts = async (reset: boolean, category: string, query: string) => {
     setIsLoadingMore(true);
     try {
@@ -22,11 +21,9 @@ export default function StoreClient({ initialStoreData, storeSlug, totalProducts
       const res = await fetch(`/api/stores/${storeSlug}/products?skip=${skip}&take=12&category=${category}&q=${query}`);
       const newProducts = await res.json();
       
-      if (reset) {
-        setProducts(newProducts);
-      } else {
-        setProducts((prev: any[]) => [...prev, ...newProducts]);
-      }
+      if (reset) setProducts(newProducts);
+      else setProducts((prev: any[]) => [...prev, ...newProducts]);
+      
       setHasMore(newProducts.length === 12);
     } catch (error) {
       console.error(error);
@@ -35,13 +32,11 @@ export default function StoreClient({ initialStoreData, storeSlug, totalProducts
     }
   };
 
-  // لما نضغط على قسم، بنبعت اسم القسم مباشرة للدالة
   const handleCategoryChange = (cat: string) => {
     setActiveCategory(cat);
     fetchProducts(true, cat, searchQuery); 
   };
 
-  // لما نضغط على بحث، بنبعت الكلمة مباشرة
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     fetchProducts(true, activeCategory, searchQuery);
@@ -51,7 +46,6 @@ export default function StoreClient({ initialStoreData, storeSlug, totalProducts
 
   return (
     <>
-      {/* شريط البحث (للكمبيوتر) */}
       <div className="hidden md:block bg-white border-b py-4 shadow-sm" dir="rtl">
         <div className="container mx-auto px-4">
           <form onSubmit={handleSearchSubmit} className="relative max-w-3xl mx-auto">
@@ -69,7 +63,6 @@ export default function StoreClient({ initialStoreData, storeSlug, totalProducts
         </div>
       </div>
 
-      {/* شريط الأقسام */}
       {initialCategories.length > 0 && (
         <div className="bg-white border-b sticky top-[110px] md:top-[73px] z-40 shadow-sm" dir="rtl">
           <div className="container mx-auto px-2 md:px-4 flex gap-4 md:gap-8 overflow-x-auto scrollbar-hide pt-3 md:pt-4">
@@ -92,12 +85,10 @@ export default function StoreClient({ initialStoreData, storeSlug, totalProducts
         </div>
       )}
 
-      {/* القالب */}
       <div className="bg-[#f8fafc] min-h-screen">
-        <SelectedTemplate storeData={{ ...initialStoreData, products }} storeSlug={storeSlug} />
+        <SelectedTemplate storeData={{ ...initialStoreData, products }} storeSlug={storeSlug} usdRate={usdRate} />
       </div>
 
-      {/* زر تحميل المزيد */}
       {hasMore && (
         <div className="container mx-auto px-4 py-10 text-center bg-[#f8fafc]" dir="rtl">
           <button 

@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react';
 import SuccessModal from '@/components/shared/SuccessModal';
 import toast from 'react-hot-toast';
 
-export default function CartPageClient({ storeSlug, primaryColor, paymentDetails, whishNumber, shippingRates, storePhone, initialCustomer }: { storeSlug: string, primaryColor: string, paymentDetails: string, whishNumber: string, shippingRates: string, storePhone: string, initialCustomer: any }) {
+export default function CartPageClient({ storeSlug, primaryColor, paymentDetails, whishNumber, shippingRates, storePhone, initialCustomer, usdRate }: { storeSlug: string, primaryColor: string, paymentDetails: string, whishNumber: string, shippingRates: string, storePhone: string, initialCustomer: any, usdRate: number }) {
   const { cart, removeFromCart, total, clearCart } = useCart();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -78,13 +78,19 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
     toast.success('تم إلغاء الكوبون');
   };
 
-  const discountAmount = (total * discountPercent) / 100;
-  const finalTotal = total + shippingCost - discountAmount;
+  const discountAmountLBP = (total * discountPercent) / 100;
+  const finalTotalLBP = total + shippingCost - discountAmountLBP;
+
+  // تحويل كل الأرقام للدولار
+  const totalUSD = (total / usdRate).toFixed(2);
+  const shippingCostUSD = (shippingCost / usdRate).toFixed(2);
+  const discountAmountUSD = (discountAmountLBP / usdRate).toFixed(2);
+  const finalTotalUSD = (finalTotalLBP / usdRate).toFixed(2);
 
   const handleCheckout = async () => {
     if (cart.length === 0) return;
     if (!formData.name || !formData.phone || !formData.address || (cities.length > 0 && !formData.city)) {
-      setError('الرجاء إدخال بيانات الشحن كاملة (الاسم، الهاتف، المدينة، والعنوان)');
+      setError('الرجاء إدخال بيانات الشحن كاملة');
       return;
     }
     setError('');
@@ -97,23 +103,21 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
         body: JSON.stringify({ 
           storeSlug, 
           items: cart, 
-          total: finalTotal, 
+          total: finalTotalLBP, 
           customer: formData, 
           paymentMethod, 
           shippingCost, 
-          discount: discountAmount 
+          discount: discountAmountLBP 
         })
       });
 
       if (res.ok) {
         clearCart();
         setShowSuccess(true);
-        setTimeout(() => {
-          sendWhatsApp();
-        }, 1000);
+        setTimeout(() => { sendWhatsApp(); }, 1000);
       } else {
         const data = await res.json();
-        throw new Error(data.error || 'حدث خطأ أثناء إتمام الطلب');
+        throw new Error(data.error || 'حدث خطأ');
       }
     } catch (err: any) {
       setError(err.message);
@@ -124,17 +128,11 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
   };
 
   const sendWhatsApp = () => {
-    if (!storePhone) {
-      toast.error('التاجر لم يقم بإضافة رقم واتساب لاستلام الطلبات.');
-      return;
-    }
+    if (!storePhone) return;
     const cleanPhone = storePhone.replace(/[^0-9]/g, '');
     const orderDetails = cart.map(item => `- ${item.name} ${item.variantName ? `(${item.variantName})` : ''} x${item.quantity}`).join('\n');
-    
-    const message = `مرحباً، طلب جديد من ${storeSlug}:\n\n👤 الاسم: ${formData.name}\n📱 الهاتف: ${formData.phone}\n📍 المدينة: ${formData.city}\n🏠 العنوان: ${formData.address}\n\n🛒 الطلبات:\n${orderDetails}\n\n💰 الإجمالي: ${finalTotal.toLocaleString()} ل.ل\n💳 طريقة الدفع: ${paymentMethod === 'COD' ? 'عند الاستلام' : 'حوالة/ويش'}`;
-    
-    const encoded = encodeURIComponent(message);
-    window.open(`https://wa.me/${cleanPhone}?text=${encoded}`, '_blank');
+    const message = `مرحباً، طلب جديد من ${storeSlug}:\n\n👤 الاسم: ${formData.name}\n📱 الهاتف: ${formData.phone}\n📍 المدينة: ${formData.city}\n🏠 العنوان: ${formData.address}\n\n🛒 الطلبات:\n${orderDetails}\n\n💰 الإجمالي: $${finalTotalUSD}\n💳 طريقة الدفع: ${paymentMethod === 'COD' ? 'عند الاستلام' : 'حوالة/ويش'}`;
+    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`, '_blank');
   };
 
   return (
@@ -147,9 +145,7 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
           
           {cart.length === 0 ? (
             <div className="bg-white p-10 rounded-3xl shadow-sm text-center border border-gray-100">
-              <div className="w-24 h-24 bg-gray-50 text-gray-400 rounded-full flex items-center justify-center mx-auto mb-6">
-                <ShoppingCart size={48} />
-              </div>
+              <div className="w-24 h-24 bg-gray-50 text-gray-400 rounded-full flex items-center justify-center mx-auto mb-6"><ShoppingCart size={48} /></div>
               <p className="text-gray-500 text-xl font-bold mb-6">السلة فاضية حالياً!</p>
               <Link href={`/${storeSlug}`} style={{ backgroundColor: primaryColor }} className="text-white px-8 py-3.5 rounded-xl font-bold hover:opacity-90 transition inline-flex items-center gap-2 shadow-lg">
                 <ArrowRight size={20} /> تصفح المنتجات والعودة
@@ -167,15 +163,11 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
                         <img src={item.image} alt={item.name} className="w-20 h-20 object-contain bg-gray-50 rounded-xl p-1 border border-gray-100" />
                         <div className="flex-1">
                           <h4 className="font-bold text-gray-900">{item.name}</h4>
-                          {item.variantName && (
-                            <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md mt-1 inline-block font-bold">{item.variantName}</span>
-                          )}
-                          <p className="font-black text-sm mt-1" style={{ color: primaryColor }}>{item.price.toLocaleString()} ل.ل</p>
+                          {item.variantName && <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md mt-1 inline-block font-bold">{item.variantName}</span>}
+                          <p className="font-black text-sm mt-1" style={{ color: primaryColor }}>${(item.price / usdRate).toFixed(2)}</p>
                           <p className="text-xs text-gray-500 mt-1">الكمية: {item.quantity}</p>
                         </div>
-                        <button onClick={() => removeFromCart(item.id, item.variantId)} className="text-red-500 hover:bg-red-50 p-2.5 rounded-xl transition">
-                          <Trash2 size={20} />
-                        </button>
+                        <button onClick={() => removeFromCart(item.id, item.variantId)} className="text-red-500 hover:bg-red-50 p-2.5 rounded-xl transition"><Trash2 size={20} /></button>
                       </div>
                     ))}
                   </div>
@@ -203,7 +195,7 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
                         <select value={formData.city} onChange={handleCityChange} className="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 bg-white font-bold" required>
                           <option value="">-- اختر مدينتك لحساب الشحن --</option>
                           {cities.map(c => (
-                            <option key={c.name} value={c.name}>{c.name} (شحن: {c.price.toLocaleString()} ل.ل)</option>
+                            <option key={c.name} value={c.name}>{c.name} (شحن: ${(c.price / usdRate).toFixed(2)})</option>
                           ))}
                         </select>
                       ) : (
@@ -212,8 +204,8 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
                     </div>
 
                     <div>
-                      <label className="block text-sm font-bold text-gray-700 mb-1">العنوان بالتفصيل (الشارع، المبنى، الطابق)</label>
-                      <textarea placeholder="العنوان بالتفصيل..." required rows={2} value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} className="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">العنوان بالتفصيل</label>
+                      <textarea placeholder="الشارع، المبنى، الطابق..." required rows={2} value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} className="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
                     </div>
                   </div>
                 </div>
@@ -242,17 +234,9 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
                       
                       {paymentMethod === 'BANK_TRANSFER' && (whishNumber || paymentDetails) && (
                         <div className="mt-2 bg-white p-3 rounded-lg border border-blue-100 text-sm font-mono text-gray-800 whitespace-pre-wrap space-y-2">
-                          {whishNumber && (
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-blue-700">Whish:</span>
-                              <span dir="ltr">{whishNumber}</span>
-                            </div>
-                          )}
+                          {whishNumber && <div className="flex items-center gap-2"><span className="font-bold text-blue-700">Whish:</span> <span dir="ltr">{whishNumber}</span></div>}
                           {paymentDetails && <div>{paymentDetails}</div>}
                         </div>
-                      )}
-                      {paymentMethod === 'BANK_TRANSFER' && !whishNumber && !paymentDetails && (
-                        <p className="text-xs text-red-500 mt-2">التاجر لم يقم بإضافة بيانات الدفع بعد.</p>
                       )}
                     </label>
                   </div>
@@ -272,9 +256,7 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
                   ) : (
                     <div className="flex gap-2">
                       <input type="text" placeholder="أدخل الكود هنا" value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} className="flex-1 p-2.5 border border-gray-200 rounded-xl outline-none text-sm uppercase" />
-                      <button onClick={handleApplyCoupon} disabled={isApplyingCoupon} className="bg-gray-900 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-black transition disabled:opacity-50">
-                        {isApplyingCoupon ? '...' : 'تطبيق'}
-                      </button>
+                      <button onClick={handleApplyCoupon} disabled={isApplyingCoupon} className="bg-gray-900 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-black transition disabled:opacity-50">{isApplyingCoupon ? '...' : 'تطبيق'}</button>
                     </div>
                   )}
                 </div>
@@ -282,33 +264,28 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
                 <div className="space-y-3 mb-6">
                   <div className="flex justify-between text-gray-600 font-medium">
                     <span>المجموع الفرعي</span>
-                    <span>{total.toLocaleString()} ل.ل</span>
+                    <span>${totalUSD}</span>
                   </div>
                   
                   <div className="flex justify-between text-gray-600 font-medium">
                     <span>تكلفة الشحن</span>
-                    <span>{shippingCost > 0 ? `${shippingCost.toLocaleString()} ل.ل` : 'يحدد حسب المدينة'}</span>
+                    <span>{shippingCost > 0 ? `$${shippingCostUSD}` : 'يحدد حسب المدينة'}</span>
                   </div>
 
                   {discountPercent > 0 && (
                     <div className="flex justify-between text-green-600 font-bold">
                       <span>الخصم ({discountPercent}%)</span>
-                      <span>- {discountAmount.toLocaleString()} ل.ل</span>
+                      <span>- ${discountAmountUSD}</span>
                     </div>
                   )}
                 </div>
 
                 <div className="flex justify-between font-black text-2xl text-gray-900 mb-6 border-t border-gray-100 pt-4">
                   <span>الإجمالي</span>
-                  <span>{finalTotal.toLocaleString()} <span className="text-base text-gray-500">ل.ل</span></span>
+                  <span>${finalTotalUSD}</span>
                 </div>
                 
-                <button 
-                  onClick={handleCheckout} 
-                  disabled={isLoading} 
-                  style={{ backgroundColor: primaryColor }} 
-                  className="w-full text-white py-4 rounded-xl font-black text-lg hover:opacity-90 transition disabled:opacity-50 flex items-center justify-center gap-2 shadow-xl shadow-gray-200"
-                >
+                <button onClick={handleCheckout} disabled={isLoading} style={{ backgroundColor: primaryColor }} className="w-full text-white py-4 rounded-xl font-black text-lg hover:opacity-90 transition disabled:opacity-50 flex items-center justify-center gap-2 shadow-xl shadow-gray-200">
                   {isLoading ? 'جاري إتمام الطلب...' : <><ShieldCheck size={24} /> تأكيد الطلب</>}
                 </button>
               </div>
@@ -317,13 +294,7 @@ export default function CartPageClient({ storeSlug, primaryColor, paymentDetails
         </div>
       </div>
 
-      <SuccessModal 
-        isOpen={showSuccess} 
-        onClose={() => setShowSuccess(false)} 
-        storeSlug={storeSlug} 
-        primaryColor={primaryColor} 
-        onWhatsApp={sendWhatsApp}
-      />
+      <SuccessModal isOpen={showSuccess} onClose={() => setShowSuccess(false)} storeSlug={storeSlug} primaryColor={primaryColor} onWhatsApp={sendWhatsApp} />
     </>
   );
 }

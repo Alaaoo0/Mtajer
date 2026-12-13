@@ -18,16 +18,12 @@ export default function AddToCartBtn({ product, variants }: { product: any, vari
     for (let i = 0; i < quantity; i++) {
       addToCart({ ...product, variantId: selectedVariant, variantName: currentVariant?.name });
     }
-    toast.success('تمت الإضافة إلى السلة بنجاح!', {
-      icon: '🛒',
-      style: { borderRadius: '10px', background: '#333', color: '#fff' },
-    });
+    toast.success('تمت الإضافة إلى السلة بنجاح!', { icon: '🛒' });
     router.push(`/${product.store.slug}/cart`);
   };
 
   return (
     <div className="space-y-4">
-      {/* اختيار المقاس */}
       {variants.length > 0 && (
         <div>
           <label className="block text-sm font-bold text-gray-700 mb-2">اختر الخيار:</label>
@@ -47,7 +43,6 @@ export default function AddToCartBtn({ product, variants }: { product: any, vari
       )}
 
       <div className="flex gap-4 items-center">
-        {/* اختيار الكمية */}
         <div className="flex items-center border-2 border-gray-200 rounded-xl bg-white h-14">
           <button onClick={() => setQuantity(q => Math.max(1, q - 1))} className="px-4 text-gray-500 hover:text-gray-900 h-full"><Minus size={18}/></button>
           <span className="w-8 text-center font-bold text-lg">{quantity}</span>
@@ -55,7 +50,7 @@ export default function AddToCartBtn({ product, variants }: { product: any, vari
         </div>
 
         <button onClick={handleAdd} style={{ backgroundColor: color }} className="flex-1 text-white h-14 rounded-xl font-bold text-lg hover:opacity-90 transition shadow-lg flex items-center justify-center gap-3">
-          <ShoppingCart size={24} /> أضف إلى السلة
+          <ShoppingCart size={24} /> أضف إلى السلة - ${product.priceInUSD}
         </button>
       </div>
     </div>

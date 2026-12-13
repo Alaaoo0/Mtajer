@@ -1,7 +1,7 @@
 import { ProductCard } from '@/components/shared/ProductCard';
 import { Utensils, Clock, MapPin } from 'lucide-react';
 
-export default function SufraTemplate({ storeData, storeSlug }: { storeData: any, storeSlug: string }) {
+export default function SufraTemplate({ storeData, storeSlug, usdRate }: { storeData: any, storeSlug: string, usdRate: number }) {
   const color = storeData.primaryColor || '#dc2626';
 
   return (

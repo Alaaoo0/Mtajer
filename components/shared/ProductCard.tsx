@@ -6,14 +6,17 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 
-export function ProductCard({ product }: { product: any }) {
+export function ProductCard({ product, usdRate = 89500 }: { product: any, usdRate?: number }) {
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const params = useParams();
   const storeSlug = params.storeSlug as string;
   const isFav = isInWishlist(product.id);
   const isOutOfStock = product.stock <= 0;
-  const hasDiscount = product.salePrice && product.salePrice < product.price;
+  
+  const priceInUSD = (product.price / usdRate).toFixed(2);
+  const salePriceInUSD = product.salePrice ? (product.salePrice / usdRate).toFixed(2) : null;
+  const hasDiscount = salePriceInUSD && Number(salePriceInUSD) < Number(priceInUSD);
 
   const handleAddToCart = () => {
     if (isOutOfStock) {
@@ -33,7 +36,7 @@ export function ProductCard({ product }: { product: any }) {
 
       {hasDiscount && (
         <span className="absolute top-3 right-3 z-10 bg-red-500 text-white text-xs font-bold px-2.5 py-1 rounded-lg shadow-md">
-          خصم {Math.round(((product.price - product.salePrice) / product.price) * 100)}%
+          خصم {Math.round(((Number(priceInUSD) - Number(salePriceInUSD)) / Number(priceInUSD)) * 100)}%
         </span>
       )}
 
@@ -52,11 +55,11 @@ export function ProductCard({ product }: { product: any }) {
           
           {hasDiscount ? (
             <div className="flex items-center justify-center gap-2">
-              <span className="text-gray-400 line-through text-xs">{product.price.toLocaleString()}</span>
-              <span className="text-green-600 font-black text-lg">{product.salePrice.toLocaleString()} <span className="text-[10px]">ل.ل</span></span>
+              <span className="text-gray-400 line-through text-xs">${priceInUSD}</span>
+              <span className="text-green-600 font-black text-lg">${salePriceInUSD}</span>
             </div>
           ) : (
-            <p className="text-green-600 font-black text-lg">{product.price.toLocaleString()} <span className="text-[10px]">ل.ل</span></p>
+            <p className="text-green-600 font-black text-lg">${priceInUSD}</p>
           )}
         </div>
         

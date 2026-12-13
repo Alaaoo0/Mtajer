@@ -1,6 +1,6 @@
 import { ProductCard } from '@/components/shared/ProductCard';
 
-export default function WatheerTemplate({ storeData, storeSlug }: { storeData: any, storeSlug: string }) {
+export default function WatheerTemplate({ storeData, storeSlug, usdRate }: { storeData: any, storeSlug: string, usdRate: number }) {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
       <main className="flex-grow">
@@ -10,7 +10,7 @@ export default function WatheerTemplate({ storeData, storeSlug }: { storeData: a
         </div>
         <div className="container mx-auto px-4 py-16">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {storeData.products.map((p: any) => <ProductCard key={p.id} product={p} />)}
+            {storeData.products.map((p: any) => <ProductCard key={p.id} product={p} usdRate={usdRate} />)}
           </div>
         </div>
       </main>

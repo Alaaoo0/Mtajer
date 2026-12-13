@@ -1,7 +1,7 @@
 import { ProductCard } from '@/components/shared/ProductCard';
 import { Truck, ShieldCheck, Leaf, ArrowLeft, Star } from 'lucide-react';
 
-export default function ClassicTemplate({ storeData, storeSlug }: { storeData: any, storeSlug: string }) {
+export default function ClassicTemplate({ storeData, storeSlug, usdRate }: { storeData: any, storeSlug: string, usdRate: number }) {
   const color = storeData.primaryColor || '#16a34a';
 
   return (
@@ -61,7 +61,7 @@ export default function ClassicTemplate({ storeData, storeSlug }: { storeData: a
           
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
             {storeData.products.map((product: any) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} usdRate={usdRate} />
             ))}
           </div>
         </div>

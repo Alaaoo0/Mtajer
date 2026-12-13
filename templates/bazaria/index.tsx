@@ -2,7 +2,7 @@ import { ProductCard } from '@/components/shared/ProductCard';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
-export default function BazariaTemplate({ storeData, storeSlug }: { storeData: any, storeSlug: string }) {
+export default function BazariaTemplate({ storeData, storeSlug, usdRate }: { storeData: any, storeSlug: string, usdRate: number }) {
   const color = storeData.primaryColor || '#e11d48';
 
   return (
