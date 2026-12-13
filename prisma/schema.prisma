@@ -82,6 +82,7 @@ model Product {
   name        String
   description String?
   price       Float
+  salePrice   Float?
   image       String   @db.Text
   images      String?  @db.Text
   category    String   @default("عام")
@@ -132,6 +133,7 @@ model OrderItem {
   variantName String? 
   quantity    Int
   price       Float
+  salePrice   Float?
 }
 
 model Coupon {

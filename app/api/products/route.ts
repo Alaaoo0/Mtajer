@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const payload = await decrypt(session);
 
-    const { name, price, image, images, description, category, stock, variants } = await req.json();
+    const { name, price, salePrice, image, images, description, category, stock, variants } = await req.json();
     const store = await db.store.findUnique({ where: { ownerId: payload.id } });
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
 
@@ -25,6 +25,7 @@ export async function POST(req: Request) {
       data: { 
         name, 
         price: parseFloat(price), 
+        salePrice: salePrice ? parseFloat(salePrice) : null,
         image, 
         images: images ? JSON.stringify(images) : null,
         description, 
