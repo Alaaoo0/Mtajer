@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import Link from 'next/link';
-import { ArrowRight, Calendar, FileText } from 'lucide-react';
+import { ArrowRight, Calendar, FileText, Home } from 'lucide-react';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -15,7 +15,18 @@ export default async function BlogPage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 py-20 font-sans" dir="rtl">
+    <div className="min-h-screen bg-slate-50 font-sans pb-20" dir="rtl">
+      
+      {/* الشريط العلوي (Header) مع زر الرجوع */}
+      <div className="bg-white border-b border-gray-200 mb-12 shadow-sm">
+        <div className="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+          <Link href="/" className="text-2xl font-black text-blue-600">متاجر | Mtajer</Link>
+          <Link href="/" className="flex items-center gap-2 bg-gray-100 text-gray-800 px-5 py-2.5 rounded-xl font-bold hover:bg-gray-200 transition text-sm">
+            <Home size={18} /> العودة للمنصة
+          </Link>
+        </div>
+      </div>
+
       <div className="max-w-5xl mx-auto px-4">
         <div className="text-center mb-16">
           <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-4">مدونة متاجر</h1>
