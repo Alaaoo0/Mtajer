@@ -14,6 +14,10 @@ export async function POST(req: Request) {
     const store = await db.store.findUnique({ where: { ownerId: payload.id } });
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
 
+    // جلب سعر الصرف
+    const rateSetting = await db.setting.findUnique({ where: { key: 'usd_rate' } });
+    const usdRate = rateSetting ? parseFloat(rateSetting.value) : 89500;
+
     const limits = { FREE: 10, PRO: 100, BUSINESS: 999999 };
     const currentLimit = limits[store.plan as keyof typeof limits] || 10;
 
@@ -21,11 +25,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: `وصلت للحد الأقصى (${currentLimit} منتج). يرجى ترقية الباقة!` }, { status: 403 });
     }
 
+    // تحويل السعر من دولار ليرة
+    const priceInLBP = parseFloat(price) * usdRate;
+    const salePriceInLBP = salePrice ? parseFloat(salePrice) * usdRate : null;
+
     const product = await db.product.create({
       data: { 
         name, 
-        price: parseFloat(price), 
-        salePrice: salePrice ? parseFloat(salePrice) : null,
+        price: priceInLBP, 
+        salePrice: salePriceInLBP,
         image, 
         images: images ? JSON.stringify(images) : null,
         description, 

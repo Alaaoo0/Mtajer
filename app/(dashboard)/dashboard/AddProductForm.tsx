@@ -129,8 +129,8 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
           
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-bold text-gray-700 mb-1">السعر (ل.ل)</label>
-              <input type="number" placeholder="150000" required value={formData.price} onChange={e => setFormData({...formData, price: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
+              <label className="block text-sm font-bold text-gray-700 mb-1">السعر (USD)</label>
+              <input type="number" step="0.01" placeholder="مثال: 10" required value={formData.price} onChange={e => setFormData({...formData, price: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm font-bold text-gray-700 mb-1">الكمية</label>

@@ -119,7 +119,7 @@ export default async function MerchantDashboard() {
                         <p className="text-green-600 font-black text-sm mt-1">{p.price.toLocaleString()} ل.ل</p>
                       </div>
                     </div>
-                    <ProductActions product={p} />
+                    <ProductActions product={p} usdRate={usdRate} />
                   </div>
                 ))}
               </div>

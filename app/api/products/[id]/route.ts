@@ -33,9 +33,15 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const store = await db.store.findUnique({ where: { ownerId: payload.id } });
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
 
+    // جلب سعر الصرف
+    const rateSetting = await db.setting.findUnique({ where: { key: 'usd_rate' } });
+    const usdRate = rateSetting ? parseFloat(rateSetting.value) : 89500;
+
+    const priceInLBP = parseFloat(price) * usdRate;
+
     const updatedProduct = await db.product.update({
       where: { id, storeId: store.id },
-      data: { name, price: parseFloat(price), description, category, image }
+      data: { name, price: priceInLBP, description, category, image }
     });
 
     revalidatePath(`/${store.slug}`);
