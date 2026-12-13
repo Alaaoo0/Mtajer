@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import Link from 'next/link';
-import { ArrowRight, Calendar } from 'lucide-react';
+import { ArrowRight, Calendar, FileText } from 'lucide-react';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
