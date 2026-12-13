@@ -44,7 +44,22 @@ model Store {
   coupons        Coupon[]
   paymentRequests PaymentRequest[]
   sections       Section[]
+  customers      Customer[] // حسابات الزبائن
   createdAt      DateTime @default(now())
+}
+
+// جدول الزبائن (عشان كل متجر إله زبائنه)
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String
+  password  String
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  orders    Order[]
+  createdAt DateTime @default(now())
+  @@unique([email, storeId]) // الإيميل الواحد ما يتكرر بنفس المتجر
 }
 
 model Section {
@@ -68,17 +83,30 @@ model Product {
   price       Float
   image       String   @db.Text
   category    String   @default("عام")
+  stock       Int      @default(0) // الكمية بالمخزون
   storeId     String
   store       Store    @relation(fields: [storeId], references: [id])
   orderItems  OrderItem[]
   reviews     Review[]
+  variants    ProductVariant[] // المقاسات والألوان
   createdAt   DateTime @default(now())
+}
+
+model ProductVariant {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String  // مثلاً: "أحمر - L" أو "256GB"
+  priceDiff Float   @default(0) // زيادة بالسعر (إذا في)
+  stock     Int     @default(0)
 }
 
 model Order {
   id              String      @id @default(cuid())
   storeId         String
   store           Store       @relation(fields: [storeId], references: [id])
+  customerId      String?     // ربط الطلب بالزبون إذا مسجل دخول
+  customer        Customer?   @relation(fields: [customerId], references: [id])
   total           Float
   status          String      @default("PENDING")
   paymentMethod   String      @default("COD")
@@ -97,6 +125,8 @@ model OrderItem {
   order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   productId String
   product   Product @relation(fields: [productId], references: [id])
+  variantId String? // إذا اختار مقاس/لون
+  variantName String? // نحفظ الاسم عشان لو انحذف
   quantity  Int
   price     Float
 }

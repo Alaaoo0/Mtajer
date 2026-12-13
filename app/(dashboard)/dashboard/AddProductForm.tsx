@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 
 export default function AddProductForm({ currentCount, limit, plan }: { currentCount: number, limit: number, plan: string }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [formData, setFormData] = useState({ name: '', price: '', description: '', category: '' });
+  const [formData, setFormData] = useState({ name: '', price: '', description: '', category: '', stock: '10' });
   const [imageBase64, setImageBase64] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -51,7 +51,7 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
     setError('');
     
     if(!formData.category.trim()) {
-       setError('الرجاء إدخال القسم (مثلاً: إلكترونيات، عطور...)');
+       setError('الرجاء إدخال القسم');
        setLoading(false);
        return;
     }
@@ -67,7 +67,7 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
       
       toast.success('تمت إضافة المنتج بنجاح!');
       setIsOpen(false);
-      setFormData({ name: '', price: '', description: '', category: '' });
+      setFormData({ name: '', price: '', description: '', category: '', stock: '10' });
       setImageBase64('');
       router.refresh();
     } catch (err: any) {
@@ -84,10 +84,8 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4" dir="rtl">
-      <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl w-full max-w-md shadow-2xl">
-        <div className="flex justify-between items-center mb-6 border-b pb-3">
-          <h2 className="text-2xl font-bold text-gray-900">إضافة منتج جديد</h2>
-        </div>
+      <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl w-full max-w-md shadow-2xl overflow-y-auto max-h-[90vh]">
+        <h2 className="text-2xl font-bold mb-6 text-gray-900 border-b pb-3">إضافة منتج جديد</h2>
         
         {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm font-bold">{error}</div>}
         
@@ -97,14 +95,20 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
             <input type="text" placeholder="مثال: قميص قطني" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
           </div>
           
-          <div>
-            <label className="block text-sm font-bold text-gray-700 mb-1">السعر (بالليرة)</label>
-            <input type="number" placeholder="مثال: 150000" required value={formData.price} onChange={e => setFormData({...formData, price: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-bold text-gray-700 mb-1">السعر (ل.ل)</label>
+              <input type="number" placeholder="150000" required value={formData.price} onChange={e => setFormData({...formData, price: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label className="block text-sm font-bold text-gray-700 mb-1">الكمية بالمخزون</label>
+              <input type="number" placeholder="10" required value={formData.stock} onChange={e => setFormData({...formData, stock: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
+            </div>
           </div>
           
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-1">القسم (Category) *إجباري</label>
-            <input type="text" placeholder="مثال: إلكترونيات، عطور، أزياء..." required value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
+            <label className="block text-sm font-bold text-gray-700 mb-1">القسم *</label>
+            <input type="text" placeholder="إلكترونيات، عطور..." required value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
           </div>
 
           <div>
@@ -115,7 +119,7 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
 
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-1">وصف المنتج</label>
-            <textarea placeholder="اكتب وصفاً مفصلاً للمنتج..." className="w-full p-3 border border-gray-200 rounded-lg h-24 outline-none focus:border-blue-500 resize-none" onChange={e => setFormData({...formData, description: e.target.value})}></textarea>
+            <textarea placeholder="وصف..." className="w-full p-3 border border-gray-200 rounded-lg h-20 outline-none focus:border-blue-500 resize-none" onChange={e => setFormData({...formData, description: e.target.value})}></textarea>
           </div>
         </div>
         
