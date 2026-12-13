@@ -2,7 +2,7 @@ import { db } from '@/lib/db';
 import { cookies } from 'next/headers';
 import { decrypt } from '@/lib/auth';
 import { redirect } from 'next/navigation';
-import { Package, Clock, CheckCircle, Truck, LogOut } from 'lucide-react';
+import { Package, Clock, CheckCircle, Truck, LogOut, User } from 'lucide-react';
 import Link from 'next/link';
 
 export default async function AccountPage({ params }: { params: Promise<{ storeSlug: string }> }) {
@@ -34,6 +34,7 @@ export default async function AccountPage({ params }: { params: Promise<{ storeS
             <h1 className="text-3xl font-black text-gray-900">مرحباً، {customer.name}</h1>
             <p className="text-gray-500 mt-1">{customer.email}</p>
           </div>
+          <Link href={`/${storeSlug}/account/profile`} className="flex items-center gap-2 bg-blue-50 text-blue-600 px-4 py-2 rounded-xl font-bold hover:bg-blue-100 transition"><User size={18} /> تعديل الملف الشخصي</Link>
           <form action={`/api/customer/auth/logout`} method="POST">
             <button type="submit" className="flex items-center gap-2 bg-red-50 text-red-600 px-4 py-2 rounded-xl font-bold hover:bg-red-100 transition">
               <LogOut size={18} /> تسجيل الخروج
