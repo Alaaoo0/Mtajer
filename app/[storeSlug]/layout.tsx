@@ -3,6 +3,7 @@ import { WishlistProvider } from '@/components/shared/WishlistContext';
 import { Navbar } from '@/components/shared/Navbar';
 import { Footer } from '@/components/shared/Footer';
 import { Toaster } from 'react-hot-toast';
+import WhatsAppButton from '@/components/shared/WhatsAppButton';
 import { db } from '@/lib/db';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
@@ -16,11 +17,6 @@ export async function generateMetadata({ params }: { params: Promise<{ storeSlug
   return {
     title: `${store.name} | متاجر`,
     description: store.description || 'تسوق الآن أفضل المنتجات بأسعار تنافسية.',
-    openGraph: {
-      title: store.name,
-      description: store.description || 'تسوق الآن أفضل المنتجات بأسعار تنافسية.',
-      images: store.logo ? [{ url: store.logo }] : [],
-    },
   };
 }
 
@@ -32,7 +28,10 @@ export default async function StoreLayout({
   params: Promise<{ storeSlug: string }>;
 }) {
   const { storeSlug } = await params;
-  const store = await db.store.findUnique({ where: { slug: storeSlug } });
+  const store = await db.store.findUnique({ 
+    where: { slug: storeSlug },
+    include: { owner: true }
+  });
   
   if (!store) notFound();
 
@@ -46,6 +45,8 @@ export default async function StoreLayout({
             {children}
           </main>
           <Footer storeName={store.name} />
+          {/* زر الواتساب العايم */}
+          <WhatsAppButton phone={store.owner.phone || ''} />
         </div>
       </CartProvider>
     </WishlistProvider>

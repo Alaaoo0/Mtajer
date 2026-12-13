@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Package, ShoppingCart, Settings, ExternalLink, BarChart2, Tag, DollarSign, Clock, LayoutTemplate, Layers, Lock } from 'lucide-react';
+import { Package, ShoppingCart, Settings, ExternalLink, BarChart2, Tag, DollarSign, Clock, LayoutTemplate, Layers, Lock, UserCircle } from 'lucide-react';
 import { cookies } from 'next/headers';
 import { decrypt } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -82,6 +82,9 @@ export default async function MerchantDashboard() {
         </Link>
         <Link href="/dashboard/analytics" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-bold transition">
           <BarChart2 size={20} /> التحليلات
+        </Link>
+        <Link href="/dashboard/profile" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-bold transition">
+          <UserCircle size={20} /> الملف الشخصي
         </Link>
         <Link href="/dashboard/settings" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-bold transition">
           <Settings size={20} /> الإعدادات
