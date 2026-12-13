@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Store, Zap, CheckCircle, ArrowRight } from 'lucide-react';
+import { Store, Zap, CheckCircle, ArrowRight, BookOpen } from 'lucide-react';
 
 export default function Home() {
   return (
@@ -7,6 +7,7 @@ export default function Home() {
       <nav className="flex justify-between items-center p-6 border-b border-gray-200 bg-white max-w-7xl mx-auto">
         <h1 className="text-3xl font-extrabold text-blue-600 tracking-tight">متاجر | Mtajer</h1>
         <div className="flex gap-4">
+          <Link href="/blog" className="text-gray-600 font-bold hover:text-blue-600 py-2 transition flex items-center gap-2"><BookOpen size={18}/> المدونة</Link>
           <Link href="/login" className="text-gray-600 font-bold hover:text-blue-600 py-2 transition">تسجيل الدخول</Link>
           <Link href="/register" className="bg-blue-600 text-white px-8 py-2 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-200">ابدأ الآن مجاناً</Link>
         </div>

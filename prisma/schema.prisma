@@ -154,6 +154,16 @@ model Review {
   createdAt DateTime @default(now())
 }
 
+model BlogPost {
+  id        String   @id @default(cuid())
+  title     String
+  slug      String   @unique
+  content   String   @db.Text
+  image     String?  @db.Text
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
 model PaymentRequest {
   id            String   @id @default(cuid())
   storeId       String

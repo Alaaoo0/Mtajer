@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Store, CreditCard, ArrowLeftRight, Users, ShoppingCart, ShieldCheck } from 'lucide-react';
+import { LayoutDashboard, Store, CreditCard, ArrowLeftRight, Users, ShoppingCart, ShieldCheck, FileText } from 'lucide-react';
 import LogoutButton from '@/components/shared/LogoutButton';
 
 export default function AdminSidebar() {
@@ -13,6 +13,7 @@ export default function AdminSidebar() {
     { href: '/admin/stores', label: 'إدارة المتاجر', icon: <Store size={20} /> },
     { href: '/admin/payments', label: 'الاشتراكات', icon: <CreditCard size={20} /> },
     { href: '/admin/users', label: 'إدارة التجار', icon: <Users size={20} /> },
+    { href: '/admin/blog', label: 'المدونة (SEO)', icon: <FileText size={20} /> },
     { href: '/admin/profile', label: 'الملف الشخصي', icon: <ShieldCheck size={20} /> },
   ];
 
