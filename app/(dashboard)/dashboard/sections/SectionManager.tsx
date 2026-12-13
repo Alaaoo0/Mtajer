@@ -1,8 +1,9 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Trash2, ArrowRight, LayoutTemplate, Pencil, X, AlertTriangle } from 'lucide-react';
+import { Plus, Trash2, ArrowRight, LayoutTemplate, Pencil, X, AlertTriangle, Type } from 'lucide-react';
 import Link from 'next/link';
+import toast from 'react-hot-toast';
 
 export default function SectionManager({ sections }: { sections: any[] }) {
   const [type, setType] = useState('HERO');
@@ -13,10 +14,7 @@ export default function SectionManager({ sections }: { sections: any[] }) {
   const [imageBase64, setImageBase64] = useState('');
   const [loading, setLoading] = useState(false);
   
-  // حالة التعديل
   const [editingId, setEditingId] = useState<string | null>(null);
-  
-  // حالة نافذة الحذف
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [sectionToDelete, setSectionToDelete] = useState<string | null>(null);
   
@@ -37,8 +35,9 @@ export default function SectionManager({ sections }: { sections: any[] }) {
     await fetch('/api/dashboard/sections', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type, title, subtitle, image: imageBase64, buttonText, buttonLink, order: sections.length })
+      body: JSON.stringify({ type, title, subtitle, image: imageBase64, buttonText, buttonLink: buttonLink || '#products', order: sections.length })
     });
+    toast.success('تمت إضافة القسم بنجاح');
     resetForm();
     router.refresh(); setLoading(false);
   };
@@ -49,8 +48,9 @@ export default function SectionManager({ sections }: { sections: any[] }) {
     await fetch('/api/dashboard/sections', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: editingId, title, subtitle, image: imageBase64, buttonText, buttonLink })
+      body: JSON.stringify({ id: editingId, title, subtitle, image: imageBase64, buttonText, buttonLink: buttonLink || '#products' })
     });
+    toast.success('تم حفظ التعديلات');
     resetForm();
     router.refresh(); setLoading(false);
   };
@@ -83,6 +83,7 @@ export default function SectionManager({ sections }: { sections: any[] }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ sectionId: sectionToDelete })
     });
+    toast.success('تم حذف القسم');
     setDeleteModalOpen(false);
     setSectionToDelete(null);
     router.refresh();
@@ -140,7 +141,7 @@ export default function SectionManager({ sections }: { sections: any[] }) {
                   </div>
                   <div>
                     <label className="block text-sm font-bold text-gray-700 mb-2">رابط الزر</label>
-                    <input type="text" placeholder="#products" value={buttonLink} onChange={e => setButtonLink(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500" />
+                    <input type="text" dir="ltr" placeholder="#products" value={buttonLink} onChange={e => setButtonLink(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-left" />
                   </div>
                 </div>
                 <div>
@@ -152,9 +153,19 @@ export default function SectionManager({ sections }: { sections: any[] }) {
             )}
 
             {type === 'FEATURES' && (
-               <div className="bg-blue-50 border border-blue-100 p-4 rounded-xl text-center">
-                 <p className="text-sm text-blue-800 font-bold">قسم المميزات بيظهر تلقائياً (توصيل سريع، جودة مضمونة، إلخ).</p>
-               </div>
+              <>
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">عنوان المميزات</label>
+                  <input type="text" placeholder="مثال: لماذا تختارنا؟" value={title} onChange={e => setTitle(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">وصف المميزات (اختياري)</label>
+                  <input type="text" placeholder="مثال: نوفر لك أفضل الخدمات" value={subtitle} onChange={e => setSubtitle(e.target.value)} className="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div className="bg-blue-50 border border-blue-100 p-4 rounded-xl">
+                  <p className="text-sm text-blue-800 font-bold">المميزات الثابتة (توصيل سريع، جودة مضمونة، إلخ) بتظهر أوتوماتيك.</p>
+                </div>
+              </>
             )}
 
             <button type="submit" disabled={loading} className="w-full bg-blue-600 text-white py-3.5 rounded-xl font-bold flex justify-center items-center gap-2 hover:bg-blue-700 transition disabled:opacity-50 shadow-md">
@@ -197,7 +208,7 @@ export default function SectionManager({ sections }: { sections: any[] }) {
         </div>
       </div>
 
-      {/* نافذة تأكيد الحذف الفخمة */}
+      {/* نافذة تأكيد الحذف */}
       {deleteModalOpen && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setDeleteModalOpen(false)}></div>
