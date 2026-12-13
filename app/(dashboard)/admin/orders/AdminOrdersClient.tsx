@@ -20,6 +20,15 @@ export default function AdminOrdersClient({ orders }: { orders: any[] }) {
     });
   }, [orders, filterStatus, searchQuery]);
 
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'PENDING': return <Clock size={18} className="text-yellow-500" />;
+      case 'SHIPPED': return <Truck size={18} className="text-blue-500" />;
+      case 'DELIVERED': return <CheckCircle size={18} className="text-green-500" />;
+      default: return <Package size={18} className="text-gray-500" />;
+    }
+  };
+
   return (
     <div className="p-8 md:p-10 font-sans min-h-screen bg-slate-50" dir="rtl">
       <div className="flex justify-between items-center mb-8">
@@ -55,9 +64,9 @@ export default function AdminOrdersClient({ orders }: { orders: any[] }) {
           <p className="text-gray-500 text-xl font-bold">لا توجد طلبات مطابقة للبحث.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden"><div className="overflow-x-auto">
+        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-right">
+            <table className="w-full text-right min-w-[800px]">
               <thead>
                 <tr className="bg-gray-50 text-gray-500 text-sm border-b border-gray-200">
                   <th className="py-4 px-6 font-bold">رقم الطلب</th>
