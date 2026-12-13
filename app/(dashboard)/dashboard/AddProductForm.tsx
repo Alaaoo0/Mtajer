@@ -84,28 +84,43 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4" dir="rtl">
-      <form onSubmit={handleSubmit} className="bg-white p-8 rounded-xl w-full max-w-md shadow-2xl">
-        <h2 className="text-2xl font-bold mb-4">إضافة منتج جديد</h2>
+      <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl w-full max-w-md shadow-2xl">
+        <div className="flex justify-between items-center mb-6 border-b pb-3">
+          <h2 className="text-2xl font-bold text-gray-900">إضافة منتج جديد</h2>
+        </div>
+        
         {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm font-bold">{error}</div>}
         
-        <input type="text" placeholder="اسم المنتج" required className="w-full p-3 border border-gray-200 rounded-lg mb-3 outline-none focus:border-blue-500" onChange={e => setFormData({...formData, name: e.target.value})} />
-        <input type="number" placeholder="السعر (بالليرة)" required className="w-full p-3 border border-gray-200 rounded-lg mb-3 outline-none focus:border-blue-500" onChange={e => setFormData({...formData, price: e.target.value})} />
-        
-        <div className="mb-3">
-          <label className="block text-sm font-bold text-gray-700 mb-1">القسم (Category) *إجباري</label>
-          <input type="text" placeholder="مثال: إلكترونيات" required value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
-        </div>
+        <div className="space-y-4 mb-6">
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-1">اسم المنتج</label>
+            <input type="text" placeholder="مثال: قميص قطني" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
+          </div>
+          
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-1">السعر (بالليرة)</label>
+            <input type="number" placeholder="مثال: 150000" required value={formData.price} onChange={e => setFormData({...formData, price: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
+          </div>
+          
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-1">القسم (Category) *إجباري</label>
+            <input type="text" placeholder="مثال: إلكترونيات، عطور، أزياء..." required value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-blue-500" />
+          </div>
 
-        <div className="mb-4">
-          <label className="block text-sm font-bold text-gray-700 mb-1">صورة المنتج</label>
-          <input type="file" accept="image/*" onChange={handleImageUpload} className="w-full p-2 border border-gray-200 rounded-lg text-sm bg-gray-50" />
-          {imageBase64 && <img src={imageBase64} className="mt-2 h-20 w-20 object-cover rounded-lg border" alt="Preview" />}
-        </div>
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-1">صورة المنتج</label>
+            <input type="file" accept="image/*" onChange={handleImageUpload} className="w-full p-2 border border-gray-200 rounded-lg text-sm bg-gray-50" />
+            {imageBase64 && <img src={imageBase64} className="mt-2 h-20 w-20 object-cover rounded-lg border" alt="Preview" />}
+          </div>
 
-        <textarea placeholder="وصف المنتج" className="w-full p-3 border border-gray-200 rounded-lg mb-4 outline-none focus:border-blue-500" onChange={e => setFormData({...formData, description: e.target.value})}></textarea>
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-1">وصف المنتج</label>
+            <textarea placeholder="اكتب وصفاً مفصلاً للمنتج..." className="w-full p-3 border border-gray-200 rounded-lg h-24 outline-none focus:border-blue-500 resize-none" onChange={e => setFormData({...formData, description: e.target.value})}></textarea>
+          </div>
+        </div>
         
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={() => setIsOpen(false)} className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">إلغاء</button>
+          <button type="button" onClick={() => setIsOpen(false)} className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg font-bold">إلغاء</button>
           <button type="submit" disabled={loading} className="px-6 py-2 bg-blue-600 text-white rounded-lg font-bold disabled:opacity-50">{loading ? 'جاري الحفظ...' : 'حفظ المنتج'}</button>
         </div>
       </form>
