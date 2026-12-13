@@ -6,10 +6,13 @@ export async function POST(req: Request) {
 
     if (!image) return NextResponse.json({ error: 'لا توجد صورة' }, { status: 400 });
 
-    // تقدر تحط الـ API Key تبعك هون أو بملف .env
-    const apiKey = process.env.IMGBB_API_KEY || 'YOUR_IMGBB_API_KEY_HERE';
+    const apiKey = process.env.IMGBB_API_KEY;
     
-    // إزالة البادئة data:image/...;base64, قبل الإرسال
+    if (!apiKey) {
+      console.error("❌ IMGBB_API_KEY is missing from environment variables!");
+      return NextResponse.json({ error: 'مفتاح API غير موجود في إعدادات السيرفر' }, { status: 500 });
+    }
+    
     const base64Data = image.replace(/^data:image\/\w+;base64,/, "");
 
     const formData = new FormData();
@@ -25,9 +28,11 @@ export async function POST(req: Request) {
     if (data.success) {
       return NextResponse.json({ url: data.data.url });
     } else {
-      return NextResponse.json({ error: 'فشل رفع الصورة، تأكد من مفتاح API' }, { status: 500 });
+      console.error("❌ ImgBB Error Details:", data);
+      return NextResponse.json({ error: data.error?.message || 'فشل رفع الصورة من ImgBB' }, { status: 500 });
     }
   } catch (error: any) {
+    console.error("❌ Upload Route Error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
