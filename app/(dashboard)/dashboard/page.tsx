@@ -1,13 +1,13 @@
 import Link from 'next/link';
-import { Package, ShoppingCart, Settings, ExternalLink, BarChart2, Tag, DollarSign, Clock, LayoutTemplate, Layers, Lock, UserCircle } from 'lucide-react';
+import { DollarSign, ShoppingCart, Package, Clock, Lock } from 'lucide-react';
 import { cookies } from 'next/headers';
 import { decrypt } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { redirect } from 'next/navigation';
 import AddProductForm from './AddProductForm';
 import StoreStatusToggle from './StoreStatusToggle';
-import LogoutButton from '@/components/shared/LogoutButton';
 import ProductActions from './ProductActions';
+import Sidebar from './Sidebar';
 import { Toaster } from 'react-hot-toast';
 
 export default async function MerchantDashboard() {
@@ -41,7 +41,6 @@ export default async function MerchantDashboard() {
             <Link href="/pricing" className="bg-blue-600 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-blue-700 transition flex items-center justify-center gap-2 shadow-lg">
               <DollarSign size={20} /> عرض باقات الاشتراك والتجديد
             </Link>
-            <LogoutButton />
           </div>
         </div>
       </div>
@@ -49,56 +48,17 @@ export default async function MerchantDashboard() {
   }
 
   const totalOrdersCount = await db.order.count({ where: { storeId: store.id } });
-  const totalRevenueData = await db.order.aggregate({
-    where: { storeId: store.id },
-    _sum: { total: true }
-  });
+  const pendingOrdersCount = await db.order.count({ where: { storeId: store.id, status: 'PENDING' } }); // عدد الطلبات الجديدة
+  const totalRevenueData = await db.order.aggregate({ where: { storeId: store.id }, _sum: { total: true } });
   const totalRevenue = totalRevenueData._sum.total || 0;
   const productLimit = store.plan === "FREE" ? 10 : store.plan === "PRO" ? 100 : 999999;
 
   return (
     <div className="flex min-h-screen bg-slate-50 font-sans" dir="rtl">
       <Toaster position="bottom-center" />
-      <aside className="w-64 bg-white border-l border-gray-200 p-6 flex flex-col gap-2 shadow-sm z-10">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-blue-200">M</div>
-          <h1 className="text-xl font-extrabold text-gray-800 truncate">{store.name}</h1>
-        </div>
-        
-        <Link href="/dashboard" className="flex items-center gap-3 p-3 bg-blue-50 text-blue-700 rounded-xl font-bold transition">
-          <Package size={20} /> الرئيسية
-        </Link>
-        <Link href="/dashboard/orders" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-bold transition">
-          <ShoppingCart size={20} /> الطلبات
-        </Link>
-        <Link href="/dashboard/sections" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-bold transition">
-          <Layers size={20} /> أقسام الصفحة
-        </Link>
-        <Link href="/dashboard/templates" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-bold transition">
-          <LayoutTemplate size={20} /> تصميم المتجر
-        </Link>
-        <Link href="/dashboard/coupons" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-bold transition">
-          <Tag size={20} /> الخصومات
-        </Link>
-        <Link href="/dashboard/analytics" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-bold transition">
-          <BarChart2 size={20} /> التحليلات
-        </Link>
-        <Link href="/dashboard/profile" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-bold transition">
-          <UserCircle size={20} /> الملف الشخصي
-        </Link>
-        <Link href="/dashboard/settings" className="flex items-center gap-3 p-3 text-gray-600 hover:bg-gray-50 hover:text-blue-600 rounded-xl font-bold transition">
-          <Settings size={20} /> الإعدادات
-        </Link>
-        
-        <div className="mt-auto pt-6 flex flex-col gap-2 border-t border-gray-100">
-          <Link href={`/${store.slug}`} target="_blank" className="flex items-center justify-center gap-2 p-3 bg-gray-900 text-white rounded-xl font-bold hover:bg-black transition shadow-md">
-            <ExternalLink size={18} /> زيارة المتجر
-          </Link>
-          <LogoutButton />
-        </div>
-      </aside>
-
-      <main className="flex-1 p-8 md:p-10">
+      <Sidebar store={store} pendingOrdersCount={pendingOrdersCount} />
+      
+      <main className="flex-1 p-8 md:p-10 overflow-y-auto h-screen">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
           <div>
             <h2 className="text-3xl font-black text-gray-900">نظرة عامة</h2>
