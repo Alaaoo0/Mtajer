@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const payload = await decrypt(session);
 
-    const { name, price, image, description, category, stock } = await req.json();
+    const { name, price, image, description, category, stock, variants } = await req.json();
     const store = await db.store.findUnique({ where: { ownerId: payload.id } });
     if (!store) return NextResponse.json({ error: 'Store not found' }, { status: 404 });
 
@@ -18,11 +18,27 @@ export async function POST(req: Request) {
     const currentLimit = limits[store.plan as keyof typeof limits] || 10;
 
     if (store.totalProductsCreated >= currentLimit) {
-      return NextResponse.json({ error: `لقد وصلت للحد الأقصى (${currentLimit} منتج). يرجى ترقية الباقة!` }, { status: 403 });
+      return NextResponse.json({ error: `وصلت للحد الأقصى (${currentLimit} منتج). يرجى ترقية الباقة!` }, { status: 403 });
     }
 
+    // إنشاء المنتج مع المتغيرات (إذا وجدت)
     const product = await db.product.create({
-      data: { name, price: parseFloat(price), image, description, category, stock: parseInt(stock) || 0, storeId: store.id }
+      data: { 
+        name, 
+        price: parseFloat(price), 
+        image, 
+        description, 
+        category, 
+        stock: parseInt(stock) || 0, 
+        storeId: store.id,
+        variants: variants && variants.length > 0 ? {
+          create: variants.map((v: any) => ({
+            name: v.name,
+            stock: parseInt(v.stock) || 0,
+            priceDiff: parseFloat(v.priceDiff) || 0
+          }))
+        } : undefined
+      }
     });
 
     await db.store.update({

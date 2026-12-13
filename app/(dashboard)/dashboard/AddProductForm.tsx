@@ -2,11 +2,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
+import { Plus, X } from 'lucide-react';
 
 export default function AddProductForm({ currentCount, limit, plan }: { currentCount: number, limit: number, plan: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [formData, setFormData] = useState({ name: '', price: '', description: '', category: '', stock: '10' });
   const [imageBase64, setImageBase64] = useState('');
+  const [variants, setVariants] = useState<{name: string, stock: string, priceDiff: string}[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const router = useRouter();
@@ -45,6 +47,14 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
     }
   };
 
+  const addVariant = () => setVariants([...variants, { name: '', stock: '0', priceDiff: '0' }]);
+  const removeVariant = (index: number) => setVariants(variants.filter((_, i) => i !== index));
+  const updateVariant = (index: number, field: string, value: string) => {
+    const newVariants = [...variants];
+    newVariants[index] = { ...newVariants[index], [field]: value };
+    setVariants(newVariants);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -60,7 +70,7 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
       const res = await fetch('/api/products', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, image: imageBase64 || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80' })
+        body: JSON.stringify({ ...formData, image: imageBase64 || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80', variants })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'حدث خطأ');
@@ -69,6 +79,7 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
       setIsOpen(false);
       setFormData({ name: '', price: '', description: '', category: '', stock: '10' });
       setImageBase64('');
+      setVariants([]);
       router.refresh();
     } catch (err: any) {
       setError(err.message);
@@ -84,7 +95,7 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4" dir="rtl">
-      <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl w-full max-w-md shadow-2xl overflow-y-auto max-h-[90vh]">
+      <form onSubmit={handleSubmit} className="bg-white p-6 md:p-8 rounded-2xl w-full max-w-lg shadow-2xl overflow-y-auto max-h-[90vh]">
         <h2 className="text-2xl font-bold mb-6 text-gray-900 border-b pb-3">إضافة منتج جديد</h2>
         
         {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm font-bold">{error}</div>}
@@ -115,6 +126,22 @@ export default function AddProductForm({ currentCount, limit, plan }: { currentC
             <label className="block text-sm font-bold text-gray-700 mb-1">صورة المنتج</label>
             <input type="file" accept="image/*" onChange={handleImageUpload} className="w-full p-2 border border-gray-200 rounded-lg text-sm bg-gray-50" />
             {imageBase64 && <img src={imageBase64} className="mt-2 h-20 w-20 object-cover rounded-lg border" alt="Preview" />}
+          </div>
+
+          {/* قسم المقاسات والألوان */}
+          <div className="border-t pt-4">
+            <div className="flex justify-between items-center mb-2">
+              <label className="block text-sm font-bold text-gray-700">خيارات المنتج (مقاسات/ألوان)</label>
+              <button type="button" onClick={addVariant} className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-md font-bold flex items-center gap-1 transition"><Plus size={14}/> إضافة خيار</button>
+            </div>
+            
+            {variants.map((v, i) => (
+              <div key={i} className="flex gap-2 mb-2 items-center">
+                <input type="text" placeholder="الاسم (مثال: أحمر - L)" value={v.name} onChange={e => updateVariant(i, 'name', e.target.value)} className="flex-1 p-2 border border-gray-200 rounded-lg text-sm" required />
+                <input type="number" placeholder="الكمية" value={v.stock} onChange={e => updateVariant(i, 'stock', e.target.value)} className="w-20 p-2 border border-gray-200 rounded-lg text-sm" required />
+                <button type="button" onClick={() => removeVariant(i)} className="text-red-500 p-2 hover:bg-red-50 rounded-lg"><X size={16}/></button>
+              </div>
+            ))}
           </div>
 
           <div>
