@@ -75,9 +75,9 @@ export default async function AccountPage({ params }: { params: Promise<{ storeS
                     </div>
                   ))}
                 </div>
-                <div className="border-t mt-4 pt-4 flex justify-between font-black text-lg">
+                <div className="border-t mt-4 pt-4 flex justify-between items-center font-black text-lg">
                   <span>الإجمالي</span>
-                  <span>{order.total.toLocaleString()} ل.ل</span>
+                  <div className="flex items-center gap-4"><Link href={`/${storeSlug}/invoice/${order.id}`} className="text-sm font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition">عرض الفاتورة</Link><span>{order.total.toLocaleString()} ل.ل</span></div>
                 </div>
               </div>
             ))}

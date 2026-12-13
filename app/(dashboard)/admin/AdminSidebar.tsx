@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Store, CreditCard, ArrowLeftRight, Users, ShoppingCart } from 'lucide-react';
+import { LayoutDashboard, Store, CreditCard, ArrowLeftRight, Users, ShoppingCart, ShieldCheck } from 'lucide-react';
 import LogoutButton from '@/components/shared/LogoutButton';
 
 export default function AdminSidebar() {
@@ -39,7 +39,10 @@ export default function AdminSidebar() {
         );
       })}
 
-      <Link href="/" className="flex items-center gap-3 p-3.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl font-bold transition-all mt-4 border-t border-slate-800 pt-4">
+      <Link href="/admin/profile" className="flex items-center gap-3 p-3.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl font-bold transition-all mt-4 border-t border-slate-800 pt-4">
+        <ShieldCheck size={20} /> الملف الشخصي
+      </Link>
+      <Link href="/" className="flex items-center gap-3 p-3.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl font-bold transition-all mt-2">
         <ArrowLeftRight size={20} /> العودة للمنصة
       </Link>
       
